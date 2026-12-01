@@ -14,6 +14,13 @@ states and D.C.
 to CDC in a single U.S. state or D.C., were waterborne outbreaks more
 likely than foodborne outbreaks to start in summer?
 
+Waterborne diseases remain an important public health concern in the
+United States ([Collier et al. 2021](#ref-Collier2021)). Previous
+research on giardiasis outbreaks has also documented both waterborne and
+foodborne transmission ([Adam et al. 2016](#ref-Adam2016)). This made me
+interested in whether the two types of reported outbreaks differ in when
+they occur during the year.
+
 The `waterborne` dataset comes from CDC’s National Outbreak Reporting
 System (NORS). I’ll turn the list into a table with one row per reported
 outbreak and check for duplicate report IDs where IDs are available.
@@ -56,6 +63,11 @@ limitations](https://www.cdc.gov/nors/data/)
 mortality rates in the 50 U.S. states and D.C. change from 2017–2019 to
 2022–2024?
 
+National data show that homicide mortality increased around 2020–2021
+and then declined by 2023 ([Curtin 2025](#ref-Curtin2025)). I’d like to
+look more closely at how rates changed within individual states, since a
+national trend may not describe what happened in every state.
+
 I’ll use the `cdcmurd` dataset from Problem Set 3 to compare homicide
 mortality across two calendar periods, with **2017–2019** as the
 reference and **2022–2024** as the comparison period.
@@ -92,3 +104,20 @@ results, and discuss the limitations. The vignettes will appear on the
 [pkgdown site](https://iris52799.github.io/finalproject/), with a short
 project summary in the README of the [public R package
 repository](https://github.com/iris52799/finalproject).
+
+## References
+
+Adam, E. A., J. S. Yoder, L. H. Gould, M. C. Hlavsa, and J. W. Gargano.
+2016. “Giardiasis Outbreaks in the United States, 1971–2011.”
+*Epidemiology and Infection* 144 (13): 2790–2801.
+<https://doi.org/10.1017/S0950268815003040>.
+
+Collier, Sarah A., Li Deng, Elizabeth A. Adam, Katharine M. Benedict,
+Elizabeth M. Beshearse, Anna J. Blackstock, Beau B. Bruce, et al. 2021.
+“Estimate of Burden and Direct Healthcare Cost of Infectious Waterborne
+Disease in the United States.” *Emerging Infectious Diseases* 27 (1):
+140–49. <https://doi.org/10.3201/eid2701.190676>.
+
+Curtin, Sally C. 2025. “Trends in Death Rates for Leading Methods of
+Injury: United States, 2003–2023.” NCHS Data Brief 526. National Center
+for Health Statistics. <https://doi.org/10.15620/cdc/174582>.

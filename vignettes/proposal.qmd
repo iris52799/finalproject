@@ -12,7 +12,7 @@ For my final project, I plan to use two datasets we worked with in class. In the
 
 **Research question.** Among outbreaks with onset in 2009–2019 reported to CDC in a single U.S. state or D.C., were waterborne outbreaks more likely than foodborne outbreaks to start in summer?
 
-Waterborne diseases remain an important public health concern in the United States [@Collier2021]. Previous research on giardiasis outbreaks has also documented both waterborne and foodborne transmission [@Adam2016]. This made me interested in whether the two types of reported outbreaks differ in when they occur during the year.
+Waterborne diseases remain an important public health concern in the United States [@Collier2021]. Previous research on giardiasis outbreaks has documented both waterborne and foodborne transmission [@Adam2016]. A CDC study also found that 51% of outbreaks associated with treated recreational water during 2015–2019 began in June–August [@Hlavsa2021]. These findings made me interested in whether waterborne outbreaks were more likely than foodborne outbreaks to begin in summer.
 
 The `waterborne` dataset comes from CDC’s National Outbreak Reporting System (NORS). I’ll turn the list into a table with one row per reported outbreak and check for duplicate report IDs where IDs are available. [CDC NORS dataset](https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data)
 
@@ -36,7 +36,7 @@ Because reporting to NORS is voluntary, the findings only describe outbreaks cap
 
 **Research question.** How did average annual age-adjusted homicide mortality rates in the 50 U.S. states and D.C. change from 2017–2019 to 2022–2024?
 
-National data show that homicide mortality increased around 2020–2021 and then declined by 2023 [@Curtin2025]. I’d like to look more closely at how rates changed within individual states, since a national trend may not describe what happened in every state.
+National data show that homicide mortality increased around 2020–2021 and then declined by 2023 [@Curtin2025]. A previous study also found substantial geographic variation in homicide mortality across U.S. counties, even when national trends appeared stable [@GBDHealthDisparities2025]. I’d like to look more closely at how rates changed within individual states, since a national trend may not describe what happened in every state.
 
 I’ll use the `cdcmurd` dataset from Problem Set 3 to compare homicide mortality across two calendar periods, with **2017–2019** as the reference and **2022–2024** as the comparison period. [CDC/NCHS homicide mortality data](https://www.cdc.gov/nchs/state-stats/deaths/homicide.html) · [Problem Set 3](https://vjcitn.github.io/2026vjc/psets2026/pset-03-various.html)
 

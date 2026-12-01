@@ -16,10 +16,13 @@ likely than foodborne outbreaks to start in summer?
 
 Waterborne diseases remain an important public health concern in the
 United States ([Collier et al. 2021](#ref-Collier2021)). Previous
-research on giardiasis outbreaks has also documented both waterborne and
-foodborne transmission ([Adam et al. 2016](#ref-Adam2016)). This made me
-interested in whether the two types of reported outbreaks differ in when
-they occur during the year.
+research on giardiasis outbreaks has documented both waterborne and
+foodborne transmission ([Adam et al. 2016](#ref-Adam2016)). A CDC study
+also found that 51% of outbreaks associated with treated recreational
+water during 2015–2019 began in June–August ([Hlavsa et al.
+2021](#ref-Hlavsa2021)). These findings made me interested in whether
+waterborne outbreaks were more likely than foodborne outbreaks to begin
+in summer.
 
 The `waterborne` dataset comes from CDC’s National Outbreak Reporting
 System (NORS). I’ll turn the list into a table with one row per reported
@@ -64,9 +67,13 @@ mortality rates in the 50 U.S. states and D.C. change from 2017–2019 to
 2022–2024?
 
 National data show that homicide mortality increased around 2020–2021
-and then declined by 2023 ([Curtin 2025](#ref-Curtin2025)). I’d like to
-look more closely at how rates changed within individual states, since a
-national trend may not describe what happened in every state.
+and then declined by 2023 ([Curtin 2025](#ref-Curtin2025)). A previous
+study also found substantial geographic variation in homicide mortality
+across U.S. counties, even when national trends appeared stable ([GBD US
+Health Disparities Collaborators 2025](#ref-GBDHealthDisparities2025)).
+I’d like to look more closely at how rates changed within individual
+states, since a national trend may not describe what happened in every
+state.
 
 I’ll use the `cdcmurd` dataset from Problem Set 3 to compare homicide
 mortality across two calendar periods, with **2017–2019** as the
@@ -131,3 +138,14 @@ Disease in the United States.” *Emerging Infectious Diseases* 27 (1):
 Curtin, Sally C. 2025. “Trends in Death Rates for Leading Methods of
 Injury: United States, 2003–2023.” NCHS Data Brief 526. National Center
 for Health Statistics. <https://doi.org/10.15620/cdc/174582>.
+
+GBD US Health Disparities Collaborators. 2025. “Homicide Rates Across
+County, Race, Ethnicity, Age, and Sex in the US: A Global Burden of
+Disease Study.” *JAMA Network Open* 8 (2): e2462069.
+<https://doi.org/10.1001/jamanetworkopen.2024.62069>.
+
+Hlavsa, Michele C., Samaria K. Aluko, Allison D. Miller, John Person,
+Megan E. Gerdes, Sooji Lee, Joseph P. Laco, Elizabeth J. Hannapel, and
+Vincent R. Hill. 2021. “Outbreaks Associated with Treated Recreational
+Water – United States, 2015–2019.” *MMWR Morbidity and Mortality Weekly
+Report* 70 (20): 733–38. <https://doi.org/10.15585/mmwr.mm7020a1>.

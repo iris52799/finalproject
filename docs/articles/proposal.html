@@ -74,7 +74,7 @@
 <section class="level2"><h2 id="vignette-1--when-do-foodborne-and-waterborne-outbreaks-start">Vignette 1. When do foodborne and waterborne outbreaks start?<a class="anchor" aria-label="anchor" href="#vignette-1--when-do-foodborne-and-waterborne-outbreaks-start"></a>
 </h2>
 <p><strong>Research question.</strong> Among outbreaks with onset in 2009–2019 reported to CDC in a single U.S. state or D.C., were waterborne outbreaks more likely than foodborne outbreaks to start in summer?</p>
-<p>Waterborne diseases remain an important public health concern in the United States <span class="citation" data-cites="Collier2021">(<a href="#ref-Collier2021" role="doc-biblioref">Collier et al. 2021</a>)</span>. Previous research on giardiasis outbreaks has also documented both waterborne and foodborne transmission <span class="citation" data-cites="Adam2016">(<a href="#ref-Adam2016" role="doc-biblioref">Adam et al. 2016</a>)</span>. This made me interested in whether the two types of reported outbreaks differ in when they occur during the year.</p>
+<p>Waterborne diseases remain an important public health concern in the United States <span class="citation" data-cites="Collier2021">(<a href="#ref-Collier2021" role="doc-biblioref">Collier et al. 2021</a>)</span>. Previous research on giardiasis outbreaks has documented both waterborne and foodborne transmission <span class="citation" data-cites="Adam2016">(<a href="#ref-Adam2016" role="doc-biblioref">Adam et al. 2016</a>)</span>. A CDC study also found that 51% of outbreaks associated with treated recreational water during 2015–2019 began in June–August <span class="citation" data-cites="Hlavsa2021">(<a href="#ref-Hlavsa2021" role="doc-biblioref">Hlavsa et al. 2021</a>)</span>. These findings made me interested in whether waterborne outbreaks were more likely than foodborne outbreaks to begin in summer.</p>
 <p>The <code>waterborne</code> dataset comes from CDC’s National Outbreak Reporting System (NORS). I’ll turn the list into a table with one row per reported outbreak and check for duplicate report IDs where IDs are available. <a href="https://data.cdc.gov/Foodborne-Waterborne-and-Related-Diseases/NORS/5xkq-dg7x/about_data" class="external-link">CDC NORS dataset</a></p>
 <ul>
 <li><p>The <strong>exposure</strong> is the reported mode of transmission, coded as waterborne or foodborne, with foodborne as the reference group.</p></li>
@@ -91,7 +91,7 @@
 </section><section class="level2"><h2 id="vignette-2--how-did-homicide-mortality-rates-change">Vignette 2. How did homicide mortality rates change?<a class="anchor" aria-label="anchor" href="#vignette-2--how-did-homicide-mortality-rates-change"></a>
 </h2>
 <p><strong>Research question.</strong> How did average annual age-adjusted homicide mortality rates in the 50 U.S. states and D.C. change from 2017–2019 to 2022–2024?</p>
-<p>National data show that homicide mortality increased around 2020–2021 and then declined by 2023 <span class="citation" data-cites="Curtin2025">(<a href="#ref-Curtin2025" role="doc-biblioref">Curtin 2025</a>)</span>. I’d like to look more closely at how rates changed within individual states, since a national trend may not describe what happened in every state.</p>
+<p>National data show that homicide mortality increased around 2020–2021 and then declined by 2023 <span class="citation" data-cites="Curtin2025">(<a href="#ref-Curtin2025" role="doc-biblioref">Curtin 2025</a>)</span>. A previous study also found substantial geographic variation in homicide mortality across U.S. counties, even when national trends appeared stable <span class="citation" data-cites="GBDHealthDisparities2025">(<a href="#ref-GBDHealthDisparities2025" role="doc-biblioref">GBD US Health Disparities Collaborators 2025</a>)</span>. I’d like to look more closely at how rates changed within individual states, since a national trend may not describe what happened in every state.</p>
 <p>I’ll use the <code>cdcmurd</code> dataset from Problem Set 3 to compare homicide mortality across two calendar periods, with <strong>2017–2019</strong> as the reference and <strong>2022–2024</strong> as the comparison period. <a href="https://www.cdc.gov/nchs/state-stats/deaths/homicide.html" class="external-link">CDC/NCHS homicide mortality data</a> · <a href="https://vjcitn.github.io/2026vjc/psets2026/pset-03-various.html" class="external-link">Problem Set 3</a></p>
 <ul>
 <li><p>Each row represents a U.S. state or D.C. in a given year, and the <strong>continuous outcome</strong> is the age-adjusted homicide mortality rate per 100,000 people.</p></li>
@@ -115,6 +115,12 @@ Collier, Sarah A., Li Deng, Elizabeth A. Adam, Katharine M. Benedict, Elizabeth 
 </div>
 <div id="ref-Curtin2025" class="csl-entry" role="listitem">
 Curtin, Sally C. 2025. <span>“Trends in Death Rates for Leading Methods of Injury: United States, 2003–2023.”</span> NCHS Data Brief 526. National Center for Health Statistics. <a href="https://doi.org/10.15620/cdc/174582" class="external-link">https://doi.org/10.15620/cdc/174582</a>.
+</div>
+<div id="ref-GBDHealthDisparities2025" class="csl-entry" role="listitem">
+GBD US Health Disparities Collaborators. 2025. <span>“Homicide Rates Across County, Race, Ethnicity, Age, and Sex in the <span>US</span>: A Global Burden of Disease Study.”</span> <em>JAMA Network Open</em> 8 (2): e2462069. <a href="https://doi.org/10.1001/jamanetworkopen.2024.62069" class="external-link">https://doi.org/10.1001/jamanetworkopen.2024.62069</a>.
+</div>
+<div id="ref-Hlavsa2021" class="csl-entry" role="listitem">
+Hlavsa, Michele C., Samaria K. Aluko, Allison D. Miller, John Person, Megan E. Gerdes, Sooji Lee, Joseph P. Laco, Elizabeth J. Hannapel, and Vincent R. Hill. 2021. <span>“Outbreaks Associated with Treated Recreational Water – United States, 2015–2019.”</span> <em>MMWR Morbidity and Mortality Weekly Report</em> 70 (20): 733–38. <a href="https://doi.org/10.15585/mmwr.mm7020a1" class="external-link">https://doi.org/10.15585/mmwr.mm7020a1</a>.
 </div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">

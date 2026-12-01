@@ -2,6 +2,7 @@
 title: "Stubs for BST260 projects, 2026"
 author: "Vincent Carey"
 date: 2026-11-09
+bibliography: refs.bib
 ---
 
 # Introduction
@@ -57,7 +58,8 @@ facets of the data.
 
 ## CDC food/waterborne illness data
 
-There are many avenues to explore.
+There are many avenues to explore.  Here's how to cite [@Collier2021] a reference.
+Here's another reference [@Adam2016].
 
 - Data science considerations
     - The data are provided as a list, and there are different numbers of 

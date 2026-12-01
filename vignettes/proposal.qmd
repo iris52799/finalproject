@@ -30,7 +30,7 @@ Monthly counts and a plot of monthly percentages will show how outbreak timing v
 
 - Onset year accounts for differences over time in reporting practices and the mix of outbreaks.
 
-Because reporting to NORS is voluntary, the findings describe outbreaks captured by the system. [CDC reporting and data limitations](https://www.cdc.gov/nors/data/)
+Because reporting to NORS is voluntary, the findings only describe outbreaks captured by the system. [CDC reporting and data limitations](https://www.cdc.gov/nors/data/)
 
 ## Vignette 2. How did homicide mortality rates change?
 
@@ -38,15 +38,19 @@ Because reporting to NORS is voluntary, the findings describe outbreaks captured
 
 National data show that homicide mortality increased around 2020–2021 and then declined by 2023 [@Curtin2025]. I’d like to look more closely at how rates changed within individual states, since a national trend may not describe what happened in every state.
 
-I’ll use the `cdcmurd` dataset from Problem Set 3 to compare homicide mortality across two calendar periods, with **2017–2019** as the reference and **2022–2024** as the comparison period.
+I’ll use the `cdcmurd` dataset from Problem Set 3 to compare homicide mortality across two calendar periods, with **2017–2019** as the reference and **2022–2024** as the comparison period. [CDC/NCHS homicide mortality data](https://www.cdc.gov/nchs/state-stats/deaths/homicide.html) · [Problem Set 3](https://vjcitn.github.io/2026vjc/psets2026/pset-03-various.html)
 
-- Each row represents a U.S. state or D.C. in a given year, and the **outcome** is the continuous age-adjusted homicide mortality rate per 100,000 people.
+- Each row represents a U.S. state or D.C. in a given year, and the **continuous outcome** is the age-adjusted homicide mortality rate per 100,000 people.
 
-- To compare the same jurisdictions across both periods, the main analysis will include only those with a rate in all six years. I’ll report how many rates are missing in each period and count any rows excluded because the year or jurisdiction could not be identified. [CDC/NCHS homicide mortality data](https://www.cdc.gov/nchs/state-stats/deaths/homicide.html) · [Problem Set 3](https://vjcitn.github.io/2026vjc/psets2026/pset-03-various.html)
+- To compare the same jurisdictions across both periods, the main analysis will include only those with a rate in all six years. I’ll report how many rates are missing in each period and count any rows excluded because the year or jurisdiction could not be identified. 
 
-For each jurisdiction, I’ll subtract its average annual rate in 2017–2019 from its average in 2022–2024. Comparing each jurisdiction with itself accounts for differences between places that stay stable over time. I’ll use medians and interquartile ranges to summarize the rates in each period and the changes across jurisdictions. A plot of annual rates from 2017 through 2024 will show any shorter-term changes that the three-year averages might miss.
+- For each jurisdiction, I’ll subtract its average annual rate in 2017–2019 from its average in 2022–2024. Comparing each jurisdiction with itself accounts for differences between places that stay stable over time. 
 
-In interpreting the results, I’ll consider which jurisdictions were left out because of missing rates and where small death counts may make annual rates unstable. The dataset provides limited information about what drove the changes.
+I’ll use medians and interquartile ranges to summarize the rates in each period and the changes across jurisdictions. A plot of annual rates from 2017 through 2024 will show any shorter-term changes that the three-year averages might miss.
+
+- Because the outcome is already age-adjusted and the analysis compares each state with itself across two periods, I do not plan to include additional covariates in the primary analysis. The within-state comparison accounts for characteristics that remain stable over time, but it does not account for time-varying factors that may influence homicide mortality. Therefore, the results will describe changes in mortality rates rather than establish what caused those changes.
+
+- In interpreting the results, I’ll consider which jurisdictions were left out because of missing rates and where small death counts may make annual rates unstable. The dataset provides limited information about what drove the changes.
 
 I’ll write R functions to calculate the same summaries across groups. Both vignettes will explain where the data came from, present the results, and discuss the limitations. The vignettes will appear on the [pkgdown site](https://iris52799.github.io/finalproject/), with a short project summary in the README of the [public R package repository](https://github.com/iris52799/finalproject).
 

@@ -1,6 +1,8 @@
-# finalproject
+# Final Project
 
-**BST 260: Data Science II \| Fall 2026**
+**BST 260: Intro to Data Science \| Fall 2026**
+
+**Author: Iris Chen**
 
 This project examines two public health questions using datasets from
 the Centers for Disease Control and Prevention (CDC). The first analysis

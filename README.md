@@ -26,7 +26,7 @@ Using data from the CDC National Outbreak Reporting System (NORS), this analysis
 
 Using CDC/NCHS mortality data, this analysis aims to:
 
-- Compare average annual homicide mortality rates between the two periods within each jurisdiction.
+- Compare average annual homicide mortality rates between the two periods within each state.
 - Summarize the distribution of changes across states.
 - Visualize annual mortality trends and identify geographic variation.
 - Discuss limitations associated with missing data and factors that may influence mortality trends.
@@ -39,7 +39,7 @@ Both analyses have been completed. The main findings are summarized below.
 
 Among 10,018 reported outbreaks between 2009 and 2019, 49.49% of waterborne outbreaks began during summer (June–August), compared with 25.64% of foodborne outbreaks.
 
-After adjusting for state and year, waterborne outbreaks had approximately 2.90 times the odds of beginning during summer compared with foodborne outbreaks (95% CI: 2.55–3.31). The findings remained consistent in the sensitivity analysis.
+After adjusting for Census region and outbreak onset year, waterborne outbreaks had approximately 2.90 times the odds of beginning during summer compared with foodborne outbreaks (95% CI: 2.55–3.31). The findings remained consistent in the sensitivity analysis.
 
 ### 2. Changes in Homicide Mortality Across U.S. States
 

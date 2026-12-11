@@ -1,0 +1,9 @@
+bibentry(
+  bibtype = "Misc",
+  key = "chen2026",
+  title = "BST 260 Final Project: Public Health Data Analyses",
+  author = person("Iris", "Chen"),
+  year = "2026",
+  howpublished = "Harvard T.H. Chan School of Public Health",
+  url = "https://iris52799.github.io/finalproject/"
+)

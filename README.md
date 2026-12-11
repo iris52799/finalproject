@@ -33,14 +33,28 @@ Using CDC/NCHS mortality data, this analysis aims to:
 
 ## Results and Outcomes
 
-The analyses are in progress. This section will be updated with the main statistical findings, visualizations, and interpretations from both vignettes.
+Both analyses have been completed. The main findings are summarized below.
 
-The results will focus on differences in seasonal outbreak patterns and changes in homicide mortality rates, while acknowledging data limitations and avoiding causal interpretations that are not supported by the analyses.
+### 1. Seasonal Patterns in Foodborne and Waterborne Outbreaks
+
+Among 10,018 reported outbreaks between 2009 and 2019, 49.49% of waterborne outbreaks began during summer (June–August), compared with 25.64% of foodborne outbreaks.
+
+After adjusting for state and year, waterborne outbreaks had approximately 2.90 times the odds of beginning during summer compared with foodborne outbreaks (95% CI: 2.55–3.31). The findings remained consistent in the sensitivity analysis.
+
+### 2. Changes in Homicide Mortality Across U.S. States
+
+Across 44 states and the District of Columbia, the average annual age-adjusted homicide mortality rate increased from 6.62 to 7.81 deaths per 100,000 population between 2017–2019 and 2022–2024.
+
+The estimated mean within-state increase was 1.18 deaths per 100,000 population (95% CI: 0.70–1.67), with 84.44% of the included states experiencing an increase. Although mortality rates declined after 2021, the mean rate across the included states remained above pre-pandemic levels in 2024.
+
+Both analyses demonstrate the value of examining temporal and geographic patterns in public health data. Detailed statistical results, visualizations, interpretations, and limitations are presented in the accompanying vignettes.
 
 ## Project Materials
 
 - [Final Project Proposal](https://iris52799.github.io/finalproject/articles/proposal.html)
+- [Vignette 1: Seasonal Patterns of Foodborne and Waterborne Outbreaks](https://iris52799.github.io/finalproject/articles/vignette1.html)
+- [Vignette 2: Changes in Homicide Mortality Rates Across U.S. States](https://iris52799.github.io/finalproject/articles/vignette2.html)
 - [Published Project Website](https://iris52799.github.io/finalproject/)
 - [GitHub Repository](https://github.com/iris52799/finalproject)
 
-The completed analytical vignettes will be available under the **Articles** section of the project website.
+Both completed analytical vignettes are also available under the **Articles** section of the project website.

@@ -1,6 +1,6 @@
 Package: finalproject
 Title: BST 260 Final Project
-Version: 0.0.2
+Version: 0.0.1
 Authors@R:
     person(given = "Iris",
            family = "Chen",
@@ -14,7 +14,7 @@ Description: Contains public health datasets and documentation for the BST 260
     District of Columbia between 2017-2019 and 2022-2024. The accompanying
     website presents the analyses, findings, and limitations.
 Depends: R (>= 4.5.0)
-Suggests: knitr, testthat, rmarkdown, pkgdown
+Suggests: knitr, testthat, rmarkdown, pkgdown, quarto, dplyr, tidyr, ggplot2, ggiraph
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8

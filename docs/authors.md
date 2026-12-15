@@ -8,15 +8,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/iris52799/finalproject/blob/HEAD/DESCRIPTION)
+[`inst/CITATION`](https://github.com/iris52799/finalproject/blob/HEAD/inst/CITATION)
 
-Chen I (2026). *finalproject: BST 260 Final Project*. R package version
-0.0.1, <https://github.com/iris52799/finalproject>.
+Chen I (2026). “BST 260 Final Project: Public Health Data Analyses.”
+Harvard T.H. Chan School of Public Health.
+<https://iris52799.github.io/finalproject/>.
 
-    @Manual{,
-      title = {finalproject: BST 260 Final Project},
+    @Misc{chen2026,
+      title = {BST 260 Final Project: Public Health Data Analyses},
       author = {Iris Chen},
       year = {2026},
-      note = {R package version 0.0.1},
-      url = {https://github.com/iris52799/finalproject},
+      howpublished = {Harvard T.H. Chan School of Public Health},
+      url = {https://iris52799.github.io/finalproject/},
     }

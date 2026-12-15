@@ -1,4 +1,4 @@
-# Final Project
+# finalproject
 
 **BST 260: Intro to Data Science \| Fall 2026**
 
@@ -17,9 +17,10 @@ Quarto vignettes and published through a pkgdown website.
 
 ### 1. Seasonal Patterns in Foodborne and Waterborne Outbreaks
 
-**Research question:** Among outbreaks reported to the CDC between 2009
-and 2019, were waterborne outbreaks more likely than foodborne outbreaks
-to begin during the summer months (June–August)?
+**Research question:** Among outbreaks with onset between 2009 and 2019
+reported to the CDC in a single U.S. state or the District of Columbia,
+were waterborne outbreaks more likely than foodborne outbreaks to begin
+during the summer months (June–August)?
 
 Using data from the CDC National Outbreak Reporting System (NORS), this
 analysis aims to:
@@ -40,7 +41,7 @@ from 2017–2019 to 2022–2024?
 Using CDC/NCHS mortality data, this analysis aims to:
 
 - Compare average annual homicide mortality rates between the two
-  periods within each jurisdiction.
+  periods within each state.
 - Summarize the distribution of changes across states.
 - Visualize annual mortality trends and identify geographic variation.
 - Discuss limitations associated with missing data and factors that may
@@ -57,9 +58,12 @@ Among 10,018 reported outbreaks between 2009 and 2019, 49.49% of
 waterborne outbreaks began during summer (June–August), compared with
 25.64% of foodborne outbreaks.
 
-After adjusting for state and year, waterborne outbreaks had
-approximately 2.90 times the odds of beginning during summer compared
-with foodborne outbreaks (95% CI: 2.55–3.31). The findings remained
+After adjusting for Census region and outbreak onset year, waterborne
+outbreaks had approximately 2.90 times the odds of beginning during
+summer compared with foodborne outbreaks (95% CI: 2.55–3.31). The
+standardized probability of summer onset was 49.90% for waterborne
+outbreaks and 25.60% for foodborne outbreaks, corresponding to an
+absolute difference of 24.30 percentage points. The findings remained
 consistent in the sensitivity analysis.
 
 ### 2. Changes in Homicide Mortality Across U.S. States

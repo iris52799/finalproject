@@ -913,18 +913,32 @@ I examine the proportion of outbreaks with summer onset across Census
 regions and onset years to explore whether the observed seasonal
 patterns vary geographically or over time.
 
+To perform consistent calculations across geographic and temporal
+groups, I define a reusable function that calculates the percentage of
+outbreaks with summer onset by transmission mode and a specified
+grouping variable.
+
+Code
+
+``` r
+
+summarize_summer <- function(data, group) {
+  data %>%
+    group_by({{ group }}, transmission) %>%
+    summarize(
+      summer_pct = mean(summer) * 100,
+      .groups = "drop"
+    )
+}
+```
+
 #### Geographic Patterns
 
 Code
 
 ``` r
 
-outbreaks_study %>%
-  group_by(region, transmission) %>%
-  summarize(
-    summer_pct = mean(summer) * 100,
-    .groups = "drop"
-  ) %>%
+summarize_summer(outbreaks_study, region) %>%
   ggplot(aes(x = region, y = summer_pct, fill = transmission)) +
   geom_col(position = "dodge", width = 0.7) +
   labs(
@@ -937,7 +951,7 @@ outbreaks_study %>%
   theme(legend.position = "bottom")
 ```
 
-![](vignette1_files/figure-html/unnamed-chunk-21-1.png)
+![](vignette1_files/figure-html/unnamed-chunk-22-1.png)
 
 Across all four Census regions, waterborne outbreaks have a higher
 proportion of summer onset than foodborne outbreaks. The difference is
@@ -960,12 +974,7 @@ Code
 
 ``` r
 
-outbreaks_study %>%
-  group_by(year, transmission) %>%
-  summarize(
-    summer_pct = mean(summer) * 100,
-    .groups = "drop"
-  ) %>%
+summarize_summer(outbreaks_study, year) %>%
   ggplot(aes(x = year, y = summer_pct, color = transmission)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
@@ -980,7 +989,7 @@ outbreaks_study %>%
   theme(legend.position = "bottom")
 ```
 
-![](vignette1_files/figure-html/unnamed-chunk-22-1.png)
+![](vignette1_files/figure-html/unnamed-chunk-23-1.png)
 
 Throughout the study period (2009–2019), waterborne outbreaks
 consistently have a higher proportion of summer onset than foodborne

@@ -1185,24 +1185,30 @@ The hypotheses are:
 Here, $`\mu_{\Delta}`$ represents the underlying mean difference in
 mortality rates between the recent and pre-pandemic periods.
 
+I define a reusable function to conduct the paired t-test consistently
+across the primary and sensitivity analyses.
+
 Code
 
 ``` r
 
-paired_test <- t.test(
-  homicide_paired$recent_rate,
-  homicide_paired$pre_rate,
-  paired = TRUE,
-  conf.level = 0.95
-)
+run_paired_test <- function(data) {
+  t.test(
+    data$recent_rate,
+    data$pre_rate,
+    paired = TRUE,
+    conf.level = 0.95
+  )
+}
 
+paired_test <- run_paired_test(homicide_paired)
 paired_test
 ```
 
 
         Paired t-test
 
-    data:  homicide_paired$recent_rate and homicide_paired$pre_rate
+    data:  data$recent_rate and data$pre_rate
     t = 4.9262, df = 44, p-value = 1.23e-05
     alternative hypothesis: true mean difference is not equal to 0
     95 percent confidence interval:
@@ -1297,17 +1303,9 @@ sensitivity_top4 <- homicide_paired %>%
   slice(-(1:4))
 
 # Paired t-tests
-test_dc <- t.test(
-  sensitivity_dc$recent_rate,
-  sensitivity_dc$pre_rate,
-  paired = TRUE
-)
+test_dc <- run_paired_test(sensitivity_dc)
 
-test_top4 <- t.test(
-  sensitivity_top4$recent_rate,
-  sensitivity_top4$pre_rate,
-  paired = TRUE
-)
+test_top4 <- run_paired_test(sensitivity_top4)
 ```
 
 I compare the estimated mean changes, 95% confidence intervals, and

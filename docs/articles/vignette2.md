@@ -13,32 +13,37 @@ mortality rates across U.S. states and the District of Columbia change
 from 2017–2019 to 2022–2024?
 
 **Methods:** I use homicide mortality data from the CDC National Center
-for Health Statistics (NCHS) to compare age-adjusted homicide mortality
-rates between two periods: 2017–2019 and 2022–2024. I restrict the
-primary analysis to states with available mortality rates in all six
-years, resulting in 270 state-year records across 44 states and the
-District of Columbia. I use descriptive statistics and interactive
-visualizations to examine geographic and temporal patterns. I conduct a
-paired t-test to estimate the mean within-state change in mortality
-rates and a Wilcoxon signed-rank test as a supplementary analysis.
-Sensitivity analyses are conducted to evaluate the influence of states
-with unusually large increases.
+for Health Statistics (NCHS) to compare age-adjusted mortality rates
+between two periods: 2017–2019 and 2022–2024. The primary analysis
+includes 270 state-year observations across 44 states and the District
+of Columbia with complete mortality data for both periods. I use
+descriptive statistics and interactive visualizations to examine
+geographic and temporal patterns. A paired t-test is used to estimate
+the mean within-state change, with a Wilcoxon signed-rank test as a
+supplementary analysis. Sensitivity analyses examine the influence of
+states with unusually large increases and the impact of population
+weighting using annual U.S. Census population estimates.
 
-**Results:** The mean age-adjusted homicide mortality rate across the 45
-included states increased from 6.62 to 7.81 deaths per 100,000
-population, with 38 (84.44%) experiencing an increase. The paired t-test
-estimated a mean within-state increase of 1.18 deaths per 100,000
+**Results:** The mean age-adjusted homicide mortality rate increases
+from 6.62 to 7.81 deaths per 100,000 population, with 38 of the 45
+included states (84.44%) experiencing an increase. The paired t-test
+estimates a mean within-state increase of 1.18 deaths per 100,000
 population (95% CI: 0.70–1.67; $`p = 1.23 \times 10^{-5}`$). The mean
-annual mortality rate peaked in 2021 and subsequently declined but
-remained above pre-pandemic levels in 2024. Sensitivity analyses
-excluding states with the largest increases continued to show positive
-mean changes.
+annual mortality rate peaks in 2021 and subsequently declines but
+remains above pre-pandemic levels in 2024. Sensitivity analyses
+excluding states with the largest increases continue to show positive
+mean changes. The population-weighted estimate is slightly smaller at
+0.95 deaths per 100,000 population, supporting the overall finding of
+increased homicide mortality.
 
 **Conclusion:** Average annual age-adjusted homicide mortality rates
-increased across most included states between 2017–2019 and 2022–2024,
-although the magnitude of these changes varied considerably. These
-findings highlight the importance of examining state-level mortality
-patterns rather than relying solely on national trends.
+increase across most included states between 2017–2019 and 2022–2024,
+although the magnitude of these changes varies considerably. The overall
+increase remains consistent after excluding states with unusually large
+increases and applying population weights. These findings highlight the
+importance of examining state-level mortality patterns alongside
+national trends when developing public health strategies for violence
+prevention.
 
 ## 1. Data Provenance
 
@@ -71,8 +76,11 @@ Code
 ``` r
 
 library(dplyr)
+library(knitr)
+library(tidyr)
 library(ggplot2)
 library(ggiraph)
+library(tidycensus)
 
 data("cdcmurd", package = "finalproject")
 ```
@@ -147,7 +155,7 @@ cdcmurd %>%
     duplicate_rows = sum(duplicated(cdcmurd)),
     unique_state_year = n_distinct(Location, YEAR)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Summary of duplicate checks in the original dataset",
     col.names = c(
       "Total records",
@@ -214,7 +222,7 @@ Code
 homicide_clean %>%
   summarize(across(everything(),
                    ~ sum(is.na(.) | trimws(.) == ""))) %>%
-  tidyr::pivot_longer(
+  pivot_longer(
     everything(),
     names_to = "Variable",
     values_to = "Missing"
@@ -222,7 +230,7 @@ homicide_clean %>%
   mutate(
     Percentage = round(Missing / nrow(homicide_clean) * 100, 2)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Missingness of selected variables",
     col.names = c(
       "Variable",
@@ -285,7 +293,7 @@ homicide_clean %>%
     negative_deaths = sum(deaths < 0, na.rm = TRUE),
     zero_deaths = sum(deaths == 0, na.rm = TRUE)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Data quality checks for mortality rates and death counts",
     col.names = c(
       "Negative rates",
@@ -323,7 +331,7 @@ Code
 homicide_clean %>%
   filter(death_rate == 0) %>%
   arrange(state, year) %>%
-  knitr::kable(
+  kable(
     caption = "Records with zero homicide mortality rates",
     col.names = c("Year", "State", "Mortality rate", "Deaths")
   )
@@ -363,7 +371,7 @@ homicide_clean %>%
     missing_rate = sum(is.na(death_rate)),
     pct_missing = round(mean(is.na(death_rate)) * 100, 2)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Missing mortality rates after recoding zero values",
     col.names = c(
       "Total records",
@@ -408,7 +416,7 @@ homicide_subset %>%
     missing_rates = sum(is.na(death_rate)),
     available_rates = sum(!is.na(death_rate))
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Availability of homicide mortality rates by study year",
     col.names = c(
       "Year",
@@ -455,7 +463,7 @@ state_eligibility <- homicide_subset %>%
 state_eligibility %>%
   filter(!eligible) %>%
   select(-eligible) %>%
-  knitr::kable(
+  kable(
     caption = "States with incomplete mortality data",
     col.names = c(
       "State",
@@ -501,7 +509,7 @@ homicide_analysis %>%
     records = n(),
     missing_rates = sum(is.na(death_rate))
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Summary of the eligible study population",
     col.names = c(
       "States",
@@ -547,7 +555,7 @@ homicide_analysis <- homicide_analysis %>%
 
 homicide_analysis %>%
   count(period) %>%
-  knitr::kable(
+  kable(
     caption = "Distribution of records by study period",
     col.names = c("Period", "Records")
   )
@@ -580,7 +588,7 @@ homicide_paired <- homicide_analysis %>%
     mean_rate = mean(death_rate),
     .groups = "drop"
   ) %>%
-  tidyr::pivot_wider(
+  pivot_wider(
     names_from = period,
     values_from = mean_rate
   ) %>%
@@ -593,7 +601,7 @@ homicide_paired <- homicide_analysis %>%
   )
 
 head(homicide_paired) %>%
-  knitr::kable(
+  kable(
     caption = "Examples of state-level mortality rate changes",
     col.names = c(
       "State",
@@ -657,7 +665,7 @@ data.frame(
     sum(is.na(homicide_paired))
   )
 ) %>%
-  knitr::kable(
+  kable(
     caption = "Summary of the final analytical datasets",
     col.names = c(
       "Dataset",
@@ -695,7 +703,7 @@ Code
 ``` r
 
 homicide_long <- homicide_paired %>%
-  tidyr::pivot_longer(
+  pivot_longer(
     cols = c(pre_rate, recent_rate),
     names_to = "period",
     values_to = "mean_rate"
@@ -720,7 +728,7 @@ homicide_long %>%
     min = min(mean_rate),
     max = max(mean_rate)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Distribution of average annual homicide mortality rates by study period",
     col.names = c(
       "Period", "N", "Mean", "SD",
@@ -841,7 +849,7 @@ annual_summary <- homicide_temporal %>%
   )
 
 annual_summary %>%
-  knitr::kable(
+  kable(
     caption = "Annual summary of state-level homicide mortality rates",
     col.names = c("Year", "States", "Mean", "Median", "SD"),
     digits = 2
@@ -968,7 +976,7 @@ homicide_paired <- homicide_paired %>%
 homicide_paired %>%
   count(direction) %>%
   mutate(percentage = n / sum(n) * 100) %>%
-  knitr::kable(
+  kable(
     caption = "Direction of homicide mortality rate changes across states",
     col.names = c("Direction", "States (n)", "Percentage (%)"),
     digits = 2
@@ -1085,7 +1093,7 @@ homicide_paired %>%
     min = min(rate_change),
     max = max(rate_change)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Summary of within-state homicide mortality rate changes",
     col.names = c("N", "Mean", "SD", "Median", "Q1", "Q3", "Min", "Max"),
     digits = 2
@@ -1169,11 +1177,35 @@ influence of states with unusually large increases.
 
 ### 4.2 Paired Statistical Analysis
 
-To evaluate whether homicide mortality rates changed between the two
-study periods, I conduct a paired t-test comparing the average annual
-age-adjusted mortality rates for the same 45 states. The paired t-test
-accounts for the fact that mortality rates from the two study periods
-are measured in the same states.
+To evaluate changes in homicide mortality rates between the two study
+periods, I conduct a paired t-test comparing the average annual
+age-adjusted mortality rates for the same 45 states (including DC). The
+paired design accounts for the fact that mortality rates from both
+periods are measured in the same states.
+
+I select the paired t-test because the research question focuses on the
+**average within-state change in homicide mortality rates**, rather than
+the change in the national homicide mortality rate. Each state is
+treated as one analytical unit and contributes equally to the estimated
+mean change, regardless of its population size.
+
+However, mortality rates calculated from smaller populations may be less
+precise than those calculated from larger populations. Although the
+rates are age-adjusted to account for differences in age distributions,
+age adjustment does not eliminate differences in statistical precision.
+The paired t-test does not explicitly account for these differences.
+
+An alternative approach would be Poisson regression, which models death
+counts while accounting for population size through an offset. However,
+the provided dataset does not contain population denominators or
+age-specific death counts and populations. Furthermore, the primary
+outcome is an age-adjusted mortality rate rather than a crude mortality
+rate. Therefore, a conventional Poisson regression model using the
+available death counts would not directly address the research question.
+
+Given these considerations, I retain the paired t-test as the primary
+analysis but interpret its results as the average change across the
+included states rather than a population-weighted national change.
 
 The hypotheses are:
 
@@ -1222,15 +1254,15 @@ deaths per 100,000 population (95% CI: 0.70–1.67)** between 2017–2019
 and 2022–2024. The result is statistically significant ($`t = 4.93`$,
 $`df = 44`$, $`p = 1.23 \times 10^{-5}`$).
 
-Since the 95% confidence interval does not include zero, I **reject the
-null hypothesis** and conclude that there is statistical evidence of an
-increase in average annual age-adjusted homicide mortality rates between
-the two study periods across the included states.
+Since the 95% confidence interval does not include zero, I reject the
+null hypothesis. Under the assumptions of the paired t-test, the results
+provide statistical evidence of an increase in the average annual
+age-adjusted homicide mortality rate across the included states.
 
-Each state contributes equally to the estimated mean change, regardless
-of its population size. Therefore, this estimate represents the average
-within-state change rather than the change in the national homicide
-mortality rate.
+However, the confidence interval and p-value should be interpreted with
+caution because the analysis does not explicitly account for differences
+in the precision of state-level mortality rates or potential dependence
+between states.
 
 Given the right-skewed distribution of mortality rate changes observed
 in Section 4.1, I also conduct a Wilcoxon signed-rank test as a
@@ -1262,11 +1294,14 @@ making it less sensitive to extreme values.
 The Wilcoxon signed-rank test also produces a statistically significant
 result ($`V = 961`$, $`p = 5.72 \times 10^{-7}`$). This is consistent
 with the paired t-test result and suggests that the observed increase is
-not solely driven by the magnitude of a few unusually large increases.
+not solely driven by states with unusually large increases.
 
 However, the Wilcoxon signed-rank test assumes symmetry of the paired
-differences when interpreted as a test of location shift. Given the
-observed right-skewness, I interpret this result with caution.
+differences when interpreted as a test of location shift. It also does
+not account for differences in population size or the precision of
+state-level mortality rates. Therefore, I use it to assess the
+robustness of the findings to extreme values rather than to address
+differences in population size.
 
 **Overall, both tests support an increase in homicide mortality rates
 across the included states between the two study periods.** These
@@ -1274,6 +1309,13 @@ results are also consistent with the descriptive findings in Section
 3.3, where 84.44% of states experienced an increase.
 
 ## 5. Sensitivity Analysis
+
+To assess the robustness of the primary findings, I conduct sensitivity
+analyses to examine whether the estimated increase in homicide mortality
+rates is influenced by states with unusually large increases or by
+assigning equal weight to states with different population sizes.
+
+### 5.1 Influence of States with Large Increases
 
 The distribution of within-state mortality rate changes in Section 4.1
 suggests that several states experienced unusually large increases. To
@@ -1304,7 +1346,6 @@ sensitivity_top4 <- homicide_paired %>%
 
 # Paired t-tests
 test_dc <- run_paired_test(sensitivity_dc)
-
 test_top4 <- run_paired_test(sensitivity_top4)
 ```
 
@@ -1316,7 +1357,7 @@ Code
 
 ``` r
 
-data.frame(
+tibble(
   Analysis = c(
     "Primary analysis",
     "Excluding DC",
@@ -1349,7 +1390,7 @@ data.frame(
   )
 ) %>%
   mutate(P = format.pval(P, digits = 3)) %>%
-  knitr::kable(
+  kable(
     caption = "Comparison of primary and sensitivity analyses",
     col.names = c(
       "Analysis", "N", "Mean change",
@@ -1367,22 +1408,267 @@ data.frame(
 
 Comparison of primary and sensitivity analyses {.table .caption-top}
 
-After excluding DC, the estimated mean within-state increase decreased
+After excluding DC, the estimated mean within-state increase decreases
 from 1.18 to **1.03 deaths per 100,000 population (95% CI: 0.65–1.41)**.
 After excluding the four states with the largest increases, the
-estimated mean change further decreased to **0.77 deaths per 100,000
+estimated mean change further decreases to **0.77 deaths per 100,000
 population (95% CI: 0.53–1.01)**.
 
-Although the magnitude of the estimated increase became smaller, both
-sensitivity analyses continued to show statistically significant
+Although the magnitude of the estimated increase becomes smaller, both
+sensitivity analyses continue to show statistically significant
 increases in homicide mortality rates between the two study periods. The
-confidence intervals also became narrower despite the reduction in
+confidence intervals also become narrower despite the reduction in
 sample size, reflecting reduced variability in mortality rate changes
 after excluding extreme observations.
 
 These findings suggest that states with unusually large increases
-contributed to the magnitude of the overall increase but were not solely
+contribute to the magnitude of the overall increase but are not solely
 responsible for it.
+
+### 5.2 Population-Weighted Analysis
+
+The primary analysis assigns equal weight to each state regardless of
+population size. To examine whether this choice affects the findings, I
+conduct a sensitivity analysis that gives greater weight to states with
+larger populations.
+
+I obtain annual state-level population estimates from the U.S. Census
+Bureau’s Population Estimates Program using the `tidycensus` R package.
+Specifically, I use:
+
+- [2010–2020 Intercensal Population
+  Estimates](https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2010-2020-state.html)
+  for 2017–2019.
+- [Vintage 2025 Population
+  Estimates](https://www.census.gov/data/datasets/time-series/demo/popest/2020s-state-total.html)
+  for 2022–2024.
+
+Code
+
+``` r
+
+# Population estimates for the pre-pandemic period
+population_pre <- get_estimates(
+  geography = "state",
+  product = "intercensal",
+  vintage = 2020,
+  variables = "POPESTIMATE"
+)
+```
+
+    Using the 2010-2020 intercensal population estimates
+
+Code
+
+``` r
+
+# Population estimates for the recent period
+population_recent <- get_estimates(
+  geography = "state",
+  product = "population",
+  vintage = 2025,
+  variables = "POPESTIMATE",
+  time_series = TRUE
+)
+```
+
+    Using the Vintage 2025 Population Estimates
+
+I combine the two datasets and retain population estimates for the six
+study years across the 50 U.S. states and the District of Columbia.
+
+Code
+
+``` r
+
+study_years <- c(2017:2019, 2022:2024)
+
+population_data <- bind_rows(
+  population_pre,
+  population_recent
+) %>%
+  filter(
+    variable == "POPESTIMATE",
+    year %in% study_years,
+    NAME %in% c(state.name, "District of Columbia")
+  ) %>%
+  transmute(
+    state = NAME,
+    year = as.integer(year),
+    population = value
+  ) %>%
+  arrange(state, year)
+
+glimpse(population_data)
+```
+
+    Rows: 306
+    Columns: 3
+    $ state      <chr> "Alabama", "Alabama", "Alabama", "Alabama", "Alabama", "Ala…
+    $ year       <int> 2017, 2018, 2019, 2022, 2023, 2024, 2017, 2018, 2019, 2022,…
+    $ population <dbl> 4953096, 4977088, 5003778, 5076868, 5117850, 5163055, 74193…
+
+The resulting dataset contains 306 state-year observations. I verify
+that each state-year combination is unique and that all population
+estimates are complete and positive.
+
+Code
+
+``` r
+
+stopifnot(
+  nrow(population_data) == 51 * 6,
+  n_distinct(population_data$state) == 51,
+  n_distinct(population_data$state, population_data$year) == 51 * 6,
+  all(!is.na(population_data$population)),
+  all(population_data$population > 0)
+)
+```
+
+For each state, I calculate its average population across the six study
+years and use this value as a fixed weight for both study periods. This
+ensures that the comparison is not affected by changes in population
+weights between the two periods.
+
+Code
+
+``` r
+
+state_population <- population_data %>%
+  group_by(state) %>%
+  summarize(
+    population_mean = mean(population),
+    .groups = "drop"
+  )
+
+head(state_population)
+```
+
+    # A tibble: 6 × 2
+      state      population_mean
+      <chr>                <dbl>
+    1 Alabama           5048622.
+    2 Alaska             736553.
+    3 Arizona           7213823.
+    4 Arkansas          3034245.
+    5 California       39363336.
+    6 Colorado          5794408.
+
+I harmonize the state names between the two datasets before merging the
+population weights with the paired analytical dataset, retaining the
+same 44 states and the District of Columbia included in the primary
+analysis.
+
+Code
+
+``` r
+
+homicide_weighted <- homicide_paired %>%
+  mutate(
+    state = case_when(
+      state %in% state.abb ~ state.name[match(state, state.abb)],
+      TRUE ~ state
+    )
+  ) %>%
+  left_join(state_population, by = "state")
+
+stopifnot(
+  nrow(homicide_weighted) == nrow(homicide_paired),
+  all(!is.na(homicide_weighted$population_mean)),
+  all(homicide_weighted$population_mean > 0)
+)
+```
+
+All 45 states (including DC) are successfully matched to their
+corresponding population weights.
+
+The population-weighted mean change in homicide mortality rates is
+calculated as:
+
+``` math
+\bar{\Delta}_w =
+\frac{\sum_{i=1}^{n} w_i \Delta_i}
+{\sum_{i=1}^{n} w_i}
+```
+
+where $`w_i`$ is the average population of state $`i`$ across the six
+study years, and $`\Delta_i`$ is its within-state change in average
+annual age-adjusted homicide mortality rates.
+
+I compare the unweighted and population-weighted mean mortality rates
+for both study periods and their corresponding changes.
+
+Code
+
+``` r
+
+population_comparison <- homicide_weighted %>%
+  summarize(
+    unweighted_pre = mean(pre_rate),
+    unweighted_recent = mean(recent_rate),
+    unweighted_change = mean(rate_change),
+
+    weighted_pre = weighted.mean(pre_rate, population_mean),
+    weighted_recent = weighted.mean(recent_rate, population_mean),
+    weighted_change = weighted.mean(rate_change, population_mean)
+  )
+
+tibble(
+  Analysis = c(
+    "Unweighted",
+    "Population-weighted"
+  ),
+  Pre = c(
+    population_comparison$unweighted_pre,
+    population_comparison$weighted_pre
+  ),
+  Recent = c(
+    population_comparison$unweighted_recent,
+    population_comparison$weighted_recent
+  ),
+  Change = c(
+    population_comparison$unweighted_change,
+    population_comparison$weighted_change
+  )
+) %>%
+  kable(
+    caption = "Comparison of unweighted and population-weighted mean homicide mortality rates",
+    col.names = c(
+      "Analysis",
+      "2017–2019",
+      "2022–2024",
+      "Mean change"
+    ),
+    digits = 2
+  )
+```
+
+| Analysis            | 2017–2019 | 2022–2024 | Mean change |
+|:--------------------|----------:|----------:|------------:|
+| Unweighted          |      6.62 |      7.81 |        1.18 |
+| Population-weighted |      6.14 |      7.09 |        0.95 |
+
+Comparison of unweighted and population-weighted mean homicide mortality
+rates {.table .caption-top}
+
+After weighting states by their average population across the six study
+years, the mean age-adjusted homicide mortality rate increases from 6.14
+to 7.09 deaths per 100,000 population. The population-weighted mean
+increase is **0.95 deaths per 100,000 population**, compared with 1.18
+in the unweighted analysis.
+
+Although the estimated increase is approximately 20% smaller after
+population weighting, both approaches show an overall increase in
+homicide mortality rates. This suggests that the main conclusion is
+robust to the choice of state weighting, although population weighting
+affects the magnitude of the estimated increase.
+
+The population-weighted analysis provides a complementary perspective by
+giving greater weight to states with larger populations. However, the
+population-weighted mean of state-level age-adjusted mortality rates is
+not equivalent to a national age-adjusted mortality rate. Population
+weighting also does not directly account for differences in the
+statistical precision of individual state-level rates.
 
 ## 6. Findings and Limitations
 
@@ -1395,29 +1681,35 @@ and the District of Columbia.
 The main findings are summarized below:
 
 - **Overall increase in homicide mortality:** The mean mortality rate
-  across the included states increased from 6.62 to 7.81 deaths per
-  100,000 population. The paired t-test estimated a mean within-state
+  across the included states increases from 6.62 to 7.81 deaths per
+  100,000 population. The paired t-test estimates a mean within-state
   increase of 1.18 deaths per 100,000 population (95% CI: 0.70–1.67).
 
 - **Temporal patterns:** The mean annual homicide mortality rate
-  increased substantially in 2020, peaked in 2021, and gradually
-  declined through 2024. However, the mean rate in 2024 remained above
+  increases substantially in 2020, peaks in 2021, and gradually declines
+  through 2024. However, the mean rate in 2024 remains above
   pre-pandemic levels.
 
 - **Geographic differences:** Among the 45 included states, 38 (84.44%)
-  experienced an increase in homicide mortality rates, while seven
-  (15.56%) experienced a decrease. The magnitude of these changes varied
+  experience an increase in homicide mortality rates, while seven
+  (15.56%) experience a decrease. The magnitude of these changes varies
   considerably across states, with the largest increases observed in DC,
   Mississippi, Louisiana, and New Mexico.
 
-- **Robustness of findings:** The Wilcoxon signed-rank test produced
-  results consistent with the paired t-test. Sensitivity analyses
-  excluding DC and the four states with the largest increases also
-  showed positive mean changes, although the estimated magnitude
-  decreased.
+- **Influence of states with large increases:** The Wilcoxon signed-rank
+  test produces results consistent with the paired t-test. Sensitivity
+  analyses excluding DC and the four states with the largest increases
+  also show positive mean changes, suggesting that the overall increase
+  is not solely driven by a few states with unusually large increases.
+
+- **Impact of population weighting:** After weighting states by their
+  average population across the six study years, the estimated mean
+  increase decreases from 1.18 to 0.95 deaths per 100,000 population.
+  Although the population-weighted estimate is around 20% smaller, both
+  approaches show an overall increase in homicide mortality rates.
 
 Overall, these findings suggest that the increase in homicide mortality
-was widespread across the included states rather than limited to a few
+is widespread across the included states rather than limited to a few
 states with unusually large increases. The substantial geographic
 variation also highlights the importance of examining state-level
 patterns alongside national trends when developing public health
@@ -1428,56 +1720,75 @@ strategies for violence prevention.
 Several limitations should be considered when interpreting these
 findings.
 
-- **Missing data and generalizability:** Six states were excluded due to
-  incomplete mortality data. Because these states have relatively small
-  populations, their exclusion may introduce selection bias and limit
-  the generalizability of the findings to all U.S. states.
+**Missing data and generalizability:** Six states are excluded due to
+incomplete mortality data. Because these states have relatively small
+populations, their exclusion may introduce selection bias and limit the
+generalizability of the findings to all U.S. states.
 
-- **Equal weighting of states:** Each state contributes equally to the
-  analysis, regardless of its population size. Therefore, the estimated
-  mean change represents the average within-state change rather than a
-  population-weighted change or a change in the national homicide
-  mortality rate.
+**State weighting and differences in rate precision:** The primary
+analysis assigns equal weight to each state because the research
+objective focuses on the average within-state change rather than a
+population-weighted national change. However, mortality rates from
+smaller populations may be less precisely estimated than those from
+larger populations. Although the population-weighted sensitivity
+analysis accounts for differences in population size, neither approach
+directly accounts for differences in the statistical precision of
+individual state-level rates.
 
-- **Statistical assumptions:** The distribution of within-state
-  mortality rate changes is right-skewed, which may affect the validity
-  of the paired t-test and the location-shift interpretation of the
-  Wilcoxon signed-rank test. Also, both tests assume independence
-  between states, which may not fully hold because neighboring states
-  may share geographic, social, and economic characteristics. The
-  reported confidence intervals and p-values should therefore be
-  interpreted with caution.
+**Availability of mortality data:** The original dataset provides
+age-adjusted mortality rates and death counts but does not contain
+age-specific death counts, age-specific population denominators, or
+standard errors for the mortality rates. Although annual total
+population estimates are obtained from the U.S. Census Bureau for the
+sensitivity analysis, these additional data are insufficient to directly
+model age-adjusted mortality rates using conventional Poisson regression
+or to conduct an inverse-variance-weighted analysis.
 
-- **Aggregation of mortality data:** The analysis relies on state-level
-  mortality rates and cannot capture differences within states or across
-  demographic groups. Averaging mortality rates over three years may
-  also obscure year-to-year fluctuations.
+**Statistical assumptions:** The distribution of within-state mortality
+rate changes is right-skewed, which may affect the validity of the
+paired t-test and the location-shift interpretation of the Wilcoxon
+signed-rank test. Both tests also assume independence between states,
+which may not fully hold because neighboring states may share
+geographic, social, and economic characteristics. The reported
+confidence intervals and p-values should therefore be interpreted with
+caution.
 
-- **Lack of adjustment for other factors:** Although the mortality rates
-  are age-adjusted, the analysis does not account for other factors that
-  may influence homicide mortality, such as socioeconomic conditions,
-  unemployment, firearm-related policies, and changes in access to
-  social services.
+**Aggregation of mortality data:** The analysis relies on state-level
+mortality rates and cannot capture differences within states or across
+demographic groups. Averaging mortality rates over three years may also
+obscure year-to-year fluctuations.
 
-- **Limited causal interpretation:** This analysis compares mortality
-  rates between two selected periods but does not establish a causal
-  relationship between the COVID-19 pandemic and changes in homicide
-  mortality.
+**Lack of adjustment for other factors:** Although the mortality rates
+are age-adjusted, the analysis does not account for other factors that
+may influence homicide mortality, such as socioeconomic conditions,
+unemployment, firearm-related policies, and changes in access to social
+services.
+
+**Limited causal interpretation:** This analysis compares mortality
+rates between two selected periods but does not establish a causal
+relationship between the COVID-19 pandemic and changes in homicide
+mortality.
 
 ### 6.3 Future Directions
 
-Future analyses could incorporate state population estimates to examine
-whether population weighting affects the overall findings. Alternative
-approaches to handling missing mortality data could also help assess the
-robustness of the findings to the exclusion of states with incomplete
-information.
+Future analyses could incorporate standard errors of state-level
+age-adjusted mortality rates to conduct an inverse-variance-weighted
+analysis. Unlike population weighting, this approach would directly
+account for differences in the statistical precision of estimated
+mortality rate changes. Obtaining age-specific death counts and
+population denominators could also allow for age-adjusted count-based
+regression analyses.
 
-In addition, incorporating state-level socioeconomic, demographic, and
-policy-related variables may help explain the observed geographic
-differences. Longitudinal regression models and spatial statistical
-methods could provide a more detailed understanding of temporal trends
-while accounting for repeated measurements and potential dependence
-between states.
+Alternative approaches to handling missing mortality data could help
+assess the robustness of the findings to the exclusion of states with
+incomplete information.
+
+Incorporating state-level socioeconomic, demographic, and policy-related
+variables may help explain the observed geographic differences.
+Longitudinal regression models and spatial statistical methods could
+also provide a more detailed understanding of temporal trends while
+accounting for repeated measurements and potential dependence between
+states.
 
 Finally, examining homicide mortality patterns at the county level or
 across demographic groups may help identify populations

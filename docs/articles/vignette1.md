@@ -3,9 +3,9 @@
 ## Abstract
 
 Foodborne and waterborne disease outbreaks remain important public
-health concerns in the United States. Understanding their seasonal
-patterns may help inform disease surveillance and guide the timing of
-prevention efforts.
+health concerns in the United States. Understanding their seasonal and
+geographic patterns may help guide the timing of disease surveillance
+and prevention efforts.
 
 **Research question:** Among outbreaks with onset between 2009 and 2019
 reported to the CDC in a single U.S. state or the District of Columbia,
@@ -13,32 +13,37 @@ were waterborne outbreaks more likely than foodborne outbreaks to start
 during the summer months (June–August)?
 
 **Methods:** I use data from the CDC National Outbreak Reporting System
-(NORS) to study seasonal patterns of foodborne and waterborne outbreaks.
-I use descriptive statistics and plots to compare when outbreaks begin
-throughout the year. I then fit logistic regression models to examine
-the association between transmission mode and summer onset, accounting
-for Census region and outbreak onset year. I also calculate standardized
-probabilities to compare the probability of summer onset between the two
-transmission groups.
+(NORS) to examine seasonal patterns of foodborne and waterborne
+outbreaks. I fit logistic regression models to estimate the association
+between transmission mode and summer onset, adjusting for Census region
+and onset year. Mixed-effects logistic regression and state-clustered
+robust standard errors are used to account for potential within-state
+correlation. I examine effect modification by Census region and onset
+year, calculate standardized probabilities, and conduct a sensitivity
+analysis excluding potentially duplicated records.
 
 **Results:** Of the 10,018 outbreaks included in the analysis, 8,933
 were foodborne and 1,085 were waterborne. Nearly half (49.49%) of
-waterborne outbreaks began during the summer months, compared with
-25.64% of foodborne outbreaks. This pattern was observed across all four
-Census regions and all 11 years of the study period. After adjusting for
-Census region and outbreak onset year, the odds of summer onset were
-2.90 times as high among waterborne outbreaks as among foodborne
-outbreaks (95% CI: 2.55–3.31). The standardized probability of summer
-onset was 49.90% for waterborne outbreaks and 25.60% for foodborne
-outbreaks, a difference of 24.30 percentage points. Removing potentially
-duplicated records had little impact on the results.
+waterborne outbreaks began during summer, compared with 25.64% of
+foodborne outbreaks. After adjusting for Census region and onset year
+and accounting for within-state correlation using clustered robust
+standard errors, the odds of summer onset were 2.90 times as high among
+waterborne outbreaks (95% CI: 2.23–3.79). There was evidence of effect
+modification by Census region ($`p = 0.00116`$), but not by onset year
+($`p = 0.15984`$). After accounting for regional effect modification,
+the overall standardized probabilities of summer onset were 50.63% for
+waterborne outbreaks and 25.61% for foodborne outbreaks, a difference of
+25.03 percentage points. This difference ranged from 13.01 percentage
+points in the Northeast to 31.66 percentage points in the Midwest. The
+findings remained consistent after excluding potentially duplicated
+records.
 
 **Conclusion:** Waterborne outbreaks were more likely to begin during
-the summer months than foodborne outbreaks, even after accounting for
-differences in region and year. These findings may help public health
-authorities plan the timing of prevention and surveillance efforts, with
-greater attention to waterborne outbreaks before and during the summer
-and continued attention to foodborne outbreaks throughout the year.
+summer than foodborne outbreaks across all Census regions and onset
+years, although the magnitude of the association varied geographically.
+Public health agencies could prioritize waterborne outbreak prevention
+before and during summer, particularly in the Midwest and West, while
+maintaining year-round foodborne outbreak prevention efforts.
 
 ## 1. Data Provenance
 
@@ -80,6 +85,13 @@ Code
 
 library(dplyr)
 library(ggplot2)
+library(tidyr)
+library(knitr)
+library(broom)
+library(lme4)
+library(sandwich)
+library(lmtest)
+library(emmeans)
 
 data("waterborne", package = "finalproject")
 ```
@@ -192,7 +204,7 @@ outbreaks %>%
     unique_id = n_distinct(`:id`, na.rm = TRUE),
     duplicate_id = sum(duplicated(`:id`) & !is.na(`:id`))
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Summary of row identifiers in the original outbreak dataset",
     col.names = c(
       "Total records",
@@ -262,7 +274,7 @@ dup_summary %>%
     same_created = sum(n_created == 1),
     same_updated = sum(n_updated == 1)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Comparison of metadata within groups of records with identical outbreak characteristics",
     col.names = c(
       "Total groups",
@@ -337,7 +349,7 @@ Code
 
 outbreaks_clean %>%
   summarize(across(everything(), ~ sum(is.na(.) | trimws(.) == ""))) %>%
-  tidyr::pivot_longer(
+  pivot_longer(
     everything(),
     names_to = "Variable",
     values_to = "Missing"
@@ -345,7 +357,7 @@ outbreaks_clean %>%
   mutate(
     Percentage = round(Missing / nrow(outbreaks_clean) * 100, 2)
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Missingness of selected variables before applying study eligibility criteria",
     col.names = c(
       "Variable",
@@ -378,8 +390,7 @@ that meet the following eligibility criteria:
 
 - Outbreak onset between 2009 and 2019 (inclusive).
 - Primary mode of transmission recorded as foodborne or waterborne.
-- Outbreak location within a single U.S. state or the District of
-  Columbia.
+- Outbreak location within a single U.S. state or DC.
 - Valid outbreak onset month (1–12).
 
 I first examine the available onset years, months, transmission modes,
@@ -463,8 +474,8 @@ sort(unique(outbreaks_clean$state))
 
 The original dataset covers 1971–2023 and contains six categories of
 primary transmission mode. All recorded onset months are valid.
-Geographic locations include the 50 U.S. states, the District of
-Columbia, multistate outbreaks, and other jurisdictions.
+Geographic locations include the 50 U.S. states, DC, multistate
+outbreaks, and other jurisdictions.
 
 I apply the eligibility criteria sequentially and record the number of
 outbreaks retained at each step.
@@ -518,7 +529,7 @@ tibble(
   ) %>%
   mutate(Excluded = ifelse(is.na(Excluded), "-", 
                          format(Excluded, big.mark = ","))) %>%
-  knitr::kable(
+  kable(
     caption = "Selection of the study population",
     col.names = c(
     "Eligibility criterion",
@@ -580,8 +591,7 @@ outbreaks_study <- outbreaks_study %>%
 
 To account for geographic differences in seasonal patterns, I classify
 each outbreak into one of the four U.S. Census regions using the
-reported state. The District of Columbia is classified as part of the
-South region.
+reported state. DC is classified as part of the South region.
 
 Code
 
@@ -615,7 +625,7 @@ Code
 outbreaks_study %>%
   select(summer, transmission, region, year) %>%
   summarize(across(everything(), ~ sum(is.na(.)))) %>%
-  knitr::kable(
+  kable(
     caption = "Missing values in the analytical variables after variable construction",
     col.names = c(
       "Summer onset",
@@ -823,7 +833,7 @@ outbreaks_study %>%
     transmission, outbreaks, pct_outbreaks,
     illnesses_iqr, summer_n, summer_pct
   ) %>%
-  knitr::kable(
+  kable(
     caption = "Characteristics of outbreaks by transmission mode",
     col.names = c(
       "Transmission",
@@ -932,7 +942,7 @@ summarize_summer <- function(data, group) {
 }
 ```
 
-#### Geographic Patterns
+#### 3.3.1 Geographic Patterns
 
 Code
 
@@ -964,7 +974,7 @@ greater geographic variation. These findings suggest that the observed
 association between transmission mode and summer onset is not limited to
 a particular geographic region.
 
-#### Temporal Patterns
+#### 3.3.2 Temporal Patterns
 
 I examine the proportion of outbreaks with summer onset by year to
 assess whether the seasonal difference between foodborne and waterborne
@@ -1006,10 +1016,11 @@ driven by a particular year.
 
 ## 4. Statistical Analysis
 
-To address the research question, I use logistic regression to estimate
-the association between transmission mode and summer onset. I first
-estimate the unadjusted association and then account for geographic and
-temporal differences. I also calculate standardized probabilities to
+To address the research question, I first use logistic regression to
+estimate the unadjusted and adjusted associations between transmission
+mode and summer onset. I then examine potential within-state correlation
+and investigate whether the association varies across Census regions and
+onset years. Finally, I calculate standardized probabilities to
 facilitate interpretation of the adjusted results.
 
 ### 4.1 Unadjusted Logistic Regression
@@ -1066,7 +1077,7 @@ Code
 
 ``` r
 
-broom::tidy(
+tidy(
   model_unadjusted,
   conf.int = TRUE,
   exponentiate = TRUE
@@ -1077,7 +1088,7 @@ broom::tidy(
     CI = sprintf("%.3f–%.3f", conf.low, conf.high)
   ) %>%
   select(term, estimate, CI) %>%
-  knitr::kable(
+  kable(
     caption = "Unadjusted association between transmission mode and summer onset",
     col.names = c("Comparison", "OR", "95% CI"),
     digits = 3
@@ -1159,14 +1170,14 @@ Code
 ``` r
 
 bind_rows(
-  broom::tidy(
+  tidy(
     model_unadjusted,
     conf.int = TRUE,
     exponentiate = TRUE
   ) %>%
     mutate(model = "Unadjusted"),
 
-  broom::tidy(
+  tidy(
     model_adjusted,
     conf.int = TRUE,
     exponentiate = TRUE
@@ -1178,7 +1189,7 @@ bind_rows(
     CI = sprintf("%.3f–%.3f", conf.low, conf.high)
   ) %>%
   select(model, estimate, CI) %>%
-  knitr::kable(
+  kable(
     caption = "Comparison of unadjusted and adjusted odds ratios for summer onset",
     col.names = c("Model", "OR", "95% CI"),
     digits = 3
@@ -1202,87 +1213,840 @@ suggesting that accounting for geographic and temporal differences does
 not substantially change the estimated association between transmission
 mode and summer onset.
 
-### 4.3 Standardized Probabilities
+### 4.3 Accounting for Within-State Correlation
 
-To facilitate interpretation of the adjusted association, I calculate
-standardized probabilities of summer onset for foodborne and waterborne
-outbreaks using the adjusted logistic regression model. Both
-transmission groups are standardized to the same distribution of Census
-region and outbreak onset year in the study population.
+The previous logistic regression models assume that individual outbreaks
+are independent after accounting for Census region and onset year.
+However, outbreaks occurring within the same state may share
+environmental conditions, population characteristics, and surveillance
+and reporting practices.
+
+To investigate whether potential within-state correlation affects the
+estimated association between transmission mode and summer onset, I use
+two approaches:
+
+- Mixed-effects logistic regression with a state-specific random
+  intercept.
+- Logistic regression with state-clustered robust standard errors.
+
+#### 4.3.1 Mixed-Effects Logistic Regression
+
+I first fit a mixed-effects logistic regression model with a
+state-specific random intercept, while retaining Census region and onset
+year as fixed effects. This allows the baseline odds of summer onset to
+vary across states.
 
 Code
 
 ``` r
 
-prob_food <- predict(
-  model_adjusted,
-  newdata = outbreaks_study %>%
-    mutate(transmission = "Foodborne"),
-  type = "response"
+model_mixed <- glmer(
+  summer ~ transmission + region + factor(year) + (1 | state),
+  data = outbreaks_study,
+  family = binomial
 )
 
-prob_water <- predict(
+summary(model_mixed)
+```
+
+    Generalized linear mixed model fit by maximum likelihood (Laplace
+      Approximation) [glmerMod]
+     Family: binomial  ( logit )
+    Formula: summer ~ transmission + region + factor(year) + (1 | state)
+       Data: outbreaks_study
+
+          AIC       BIC    logLik -2*log(L)  df.resid
+      11661.3   11776.7   -5814.7   11629.3     10002
+
+    Scaled residuals:
+        Min      1Q  Median      3Q     Max
+    -1.2940 -0.6094 -0.5648  1.0267  2.2628
+
+    Random effects:
+     Groups Name        Variance Std.Dev.
+     state  (Intercept) 0.03739  0.1934
+    Number of obs: 10018, groups:  state, 51
+
+    Fixed effects:
+                            Estimate Std. Error z value Pr(>|z|)
+    (Intercept)            -0.922754   0.127279  -7.250 4.17e-13 ***
+    transmissionWaterborne  1.079116   0.067039  16.097  < 2e-16 ***
+    regionMidwest          -0.034931   0.124621  -0.280  0.77925
+    regionSouth            -0.007455   0.123050  -0.061  0.95169
+    regionWest              0.071889   0.125145   0.574  0.56567
+    factor(year)2010       -0.065367   0.113090  -0.578  0.56326
+    factor(year)2011       -0.061258   0.114973  -0.533  0.59417
+    factor(year)2012       -0.347326   0.117962  -2.944  0.00324 **
+    factor(year)2013       -0.037422   0.114142  -0.328  0.74302
+    factor(year)2014        0.009031   0.111230   0.081  0.93529
+    factor(year)2015       -0.126343   0.111959  -1.128  0.25912
+    factor(year)2016       -0.213976   0.113183  -1.891  0.05869 .
+    factor(year)2017       -0.136597   0.112523  -1.214  0.22477
+    factor(year)2018       -0.099711   0.108268  -0.921  0.35707
+    factor(year)2019        0.011987   0.112273   0.107  0.91497
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+    Correlation matrix not shown by default, as p = 15 > 12.
+    Use print(x, correlation=TRUE)  or
+        vcov(x)        if you need it
+
+I examine the estimated between-state variation and check whether the
+model has a singular fit.
+
+Code
+
+``` r
+
+VarCorr(model_mixed)
+```
+
+     Groups Name        Std.Dev.
+     state  (Intercept) 0.19336 
+
+Code
+
+``` r
+
+isSingular(model_mixed)
+```
+
+    [1] FALSE
+
+The model includes 10,018 outbreaks across 50 U.S. states and the
+District of Columbia. The estimated between-state variance is 0.0374,
+with a standard deviation of 0.1934. The model does not have a singular
+fit.
+
+To quantify the degree of within-state correlation, I calculate the
+intraclass correlation coefficient (ICC) using the latent variable
+approach for multilevel logistic regression described by [Austin and
+Merlo (2017)](https://doi.org/10.1002/sim.7336):
+
+``` math
+ICC = \frac{\sigma^2_{\text{state}}}
+{\sigma^2_{\text{state}} + \pi^2/3}
+```
+
+where $`\sigma^2_{\text{state}}`$ represents the variance of the
+state-specific random intercepts, and $`\pi^2/3`$ represents the
+residual variance on the latent logistic scale.
+
+Code
+
+``` r
+
+state_variance <- as.numeric(VarCorr(model_mixed)$state)
+icc <- state_variance / (state_variance + pi^2 / 3)
+round(icc * 100, 2)
+```
+
+    [1] 1.12
+
+The estimated ICC is **1.12%**, indicating that after accounting for
+transmission mode, Census region, and onset year, only 1.12% of the
+remaining variation in the underlying likelihood of summer onset is
+explained by differences between states. This suggests **relatively weak
+correlation among outbreaks within the same state**.
+
+#### 4.3.2 Logistic Regression with Clustered Robust Standard Errors
+
+As an alternative approach, I calculate state-clustered robust standard
+errors for the original adjusted logistic regression model.
+
+Unlike mixed-effects logistic regression, this approach does not
+introduce state-specific random intercepts or change the estimated
+regression coefficients. Instead, it adjusts the covariance matrix of
+the estimated coefficients to account for potential correlation among
+outbreaks within the same state, without specifying a particular
+correlation structure within states.
+
+Code
+
+``` r
+
+vcov_clustered <- vcovCL(
   model_adjusted,
-  newdata = outbreaks_study %>%
-    mutate(transmission = "Waterborne"),
-  type = "response"
+  cluster = ~ state,
+  type = "HC1"
 )
 
-tibble(
-  Transmission = c("Foodborne", "Waterborne"),
-  Observed = c(
-    mean(outbreaks_study$summer[
-      outbreaks_study$transmission == "Foodborne"
-    ]),
-    mean(outbreaks_study$summer[
-      outbreaks_study$transmission == "Waterborne"
-    ])
-  ) * 100,
-  Standardized = c(
-    mean(prob_food),
-    mean(prob_water)
-  ) * 100
+coeftest(
+  model_adjusted,
+  vcov. = vcov_clustered
+)
+```
+
+
+    z test of coefficients:
+
+                            Estimate Std. Error z value  Pr(>|z|)
+    (Intercept)            -0.979753   0.104903 -9.3396 < 2.2e-16 ***
+    transmissionWaterborne  1.066248   0.135682  7.8584 3.889e-15 ***
+    regionMidwest          -0.061313   0.080236 -0.7642  0.444773
+    regionSouth            -0.010381   0.095406 -0.1088  0.913356
+    regionWest              0.084921   0.102532  0.8282  0.407534
+    factor(year)2010       -0.055512   0.137462 -0.4038  0.686336
+    factor(year)2011       -0.058406   0.110258 -0.5297  0.596303
+    factor(year)2012       -0.347701   0.125704 -2.7660  0.005674 **
+    factor(year)2013       -0.029287   0.146098 -0.2005  0.841120
+    factor(year)2014        0.018080   0.143871  0.1257  0.899994
+    factor(year)2015       -0.120010   0.107731 -1.1140  0.265288
+    factor(year)2016       -0.206972   0.115311 -1.7949  0.072670 .
+    factor(year)2017       -0.124701   0.106183 -1.1744  0.240236
+    factor(year)2018       -0.083079   0.113833 -0.7298  0.465494
+    factor(year)2019        0.016626   0.104133  0.1597  0.873146
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+The regression coefficients remain unchanged from the original adjusted
+logistic regression model. However, the standard error for transmission
+mode increases to **0.136** after accounting for within-state
+correlation, indicating greater uncertainty in the estimated
+association.
+
+#### 4.3.3 Comparison of Results
+
+I compare the adjusted odds ratios, standard errors, and 95% Wald
+confidence intervals across the three approaches to examine how
+accounting for within-state correlation affects both the estimated
+association and its precision.
+
+Code
+
+``` r
+
+term <- "transmissionWaterborne"
+
+# Regression coefficients
+beta_adjusted <- coef(model_adjusted)[term]
+beta_mixed <- fixef(model_mixed)[term]
+
+# Standard errors
+se_adjusted <- sqrt(vcov(model_adjusted)[term, term])
+se_mixed <- sqrt(vcov(model_mixed)[term, term])
+se_clustered <- sqrt(vcov_clustered[term, term])
+
+# Compare estimates across the three approaches
+model_comparison <- tibble(
+  Model = c(
+    "Adjusted logistic regression",
+    "Mixed-effects logistic regression",
+    "Logistic regression with clustered robust SEs"
+  ),
+  Beta = c(
+    beta_adjusted,
+    beta_mixed,
+    beta_adjusted
+  ),
+  SE = c(
+    se_adjusted,
+    se_mixed,
+    se_clustered
+  )
 ) %>%
-  knitr::kable(
-    caption = "Observed and standardized probabilities of summer onset",
+  mutate(
+    OR = exp(Beta),
+    Lower = exp(Beta - qnorm(0.975) * SE),
+    Upper = exp(Beta + qnorm(0.975) * SE),
+    CI = sprintf("%.2f–%.2f", Lower, Upper)
+  )
+
+model_comparison %>%
+  select(Model, SE, OR, CI) %>%
+  kable(
+    caption = "Comparison of adjusted associations across three modeling approaches",
+    col.names = c("Model", "SE (log OR)", "OR", "95% CI"),
+    digits = 3
+  )
+```
+
+| Model                                         | SE (log OR) |    OR | 95% CI    |
+|:----------------------------------------------|------------:|------:|:----------|
+| Adjusted logistic regression                  |       0.066 | 2.904 | 2.55–3.31 |
+| Mixed-effects logistic regression             |       0.067 | 2.942 | 2.58–3.36 |
+| Logistic regression with clustered robust SEs |       0.136 | 2.904 | 2.23–3.79 |
+
+Comparison of adjusted associations across three modeling approaches
+{.table .caption-top}
+
+After accounting for within-state correlation using the **mixed-effects
+model**, the odds of summer onset are **2.94 times as high** among
+waterborne outbreaks as among foodborne outbreaks within the same state
+and onset year (95% CI: 2.58–3.36). Both the estimated odds ratio and
+confidence interval are similar to those from the original adjusted
+logistic regression model.
+
+In contrast, logistic regression **with state-clustered robust standard
+errors** produces the same adjusted odds ratio (**OR = 2.90**), but the
+standard error is approximately twice as large, resulting in a wider 95%
+confidence interval (2.23–3.79). This suggests that the original
+logistic regression model may underestimate the uncertainty of the
+estimated association.
+
+Overall, accounting for potential within-state correlation has little
+impact on the estimated odds ratio but may affect its precision. All
+three approaches show a statistically significant positive association
+between waterborne transmission and summer onset, suggesting that the
+main finding is robust to different approaches for accounting for
+within-state correlation.
+
+### 4.4 Exploring Effect Modification
+
+The previous regression models assume that the association between
+transmission mode and summer onset is the same across all Census regions
+and onset years. However, the descriptive analysis suggests that the
+magnitude of this association may vary geographically and over time.
+
+To investigate this possibility, I fit two separate logistic regression
+models that include interaction terms between:
+
+- Transmission mode and Census region.
+- Transmission mode and onset year.
+
+Both models retain the other covariate for adjustment. Based on the
+findings in Section 4.3, I use state-clustered robust standard errors to
+account for potential correlation among outbreaks within the same state.
+
+#### 4.4.1 Interaction Models
+
+I define a reusable function to fit the interaction models, conduct a
+joint Wald test of the interaction terms, and estimate stratum-specific
+odds ratios and their corresponding 95% confidence intervals.
+
+I first create a separate dataset in which onset year is explicitly
+treated as a categorical variable.
+
+Code
+
+``` r
+
+outbreaks_interaction <- outbreaks_study %>%
+  mutate(year = factor(year))
+```
+
+Code
+
+``` r
+
+fit_interaction <- function(data, modifier) {
+
+  # Construct the model formula
+  model_formula <- as.formula(
+    paste(
+      "summer ~ transmission + region + year + transmission:",
+      modifier
+    )
+  )
+
+  # Fit logistic regression
+  model <- glm(
+    model_formula,
+    data = data,
+    family = binomial
+  )
+
+  # Calculate state-clustered covariance matrix
+  clustered_vcov <- vcovCL(
+    model,
+    cluster = ~ state,
+    type = "HC1"
+  )
+
+  # Joint Wald test of interaction terms
+  interaction_test <- joint_tests(
+    model,
+    vcov. = clustered_vcov
+  ) %>%
+    as.data.frame() %>%
+    filter(grepl(":", `model term`))
+
+  # Estimate transmission-specific log odds within each stratum
+  emm <- emmeans(
+    model,
+    specs = as.formula(
+      paste("~ transmission |", modifier)
+    ),
+    vcov. = clustered_vcov
+  )
+
+  # Compare waterborne with foodborne outbreaks
+  stratum_or <- contrast(
+    emm,
+    method = "revpairwise",
+    adjust = "none"
+  ) %>%
+    summary(
+      infer = c(TRUE, TRUE),
+      type = "response"
+    ) %>%
+    as.data.frame() %>%
+    transmute(
+      Level = as.character(.data[[modifier]]),
+      OR = odds.ratio,
+      Lower = asymp.LCL,
+      Upper = asymp.UCL
+    )
+
+  list(
+    model = model,
+    test = interaction_test,
+    results = stratum_or
+  )
+}
+```
+
+I apply the function separately to Census region and onset year.
+
+Code
+
+``` r
+
+interaction_region <- fit_interaction(
+  outbreaks_interaction,
+  modifier = "region"
+)
+
+interaction_year <- fit_interaction(
+  outbreaks_interaction,
+  modifier = "year"
+)
+```
+
+The first model allows the association between transmission mode and
+summer onset to vary across Census regions, while the second allows the
+association to vary across onset years.
+
+#### 4.4.2 Testing for Effect Modification
+
+I use joint Wald tests to evaluate whether the association between
+transmission mode and summer onset varies across Census regions or onset
+years.
+
+For each interaction model, the hypotheses are:
+
+- $`H_0`$: The odds ratio comparing waterborne with foodborne outbreaks
+  is the same across all levels of the effect modifier.
+- $`H_A`$: The odds ratio differs across at least two levels of the
+  effect modifier.
+
+Code
+
+``` r
+
+bind_rows(
+  interaction_region$test %>%
+    mutate(Modifier = "Census region"),
+
+  interaction_year$test %>%
+    mutate(Modifier = "Onset year")
+) %>%
+  select(Modifier, df1, F.ratio, p.value) %>%
+  mutate(
+    p.value = format.pval(p.value, digits = 3)
+  ) %>%
+  kable(
+    caption = "Joint Wald tests for effect modification",
     col.names = c(
-      "Transmission",
-      "Observed (%)",
-      "Standardized (%)"
+      "Effect modifier",
+      "Degrees of freedom",
+      "Wald F statistic",
+      "P-value"
+    ),
+    digits = 3
+  )
+```
+
+| Effect modifier | Degrees of freedom | Wald F statistic | P-value |
+|:----------------|-------------------:|-----------------:|:--------|
+| Census region   |                  3 |            5.316 | 0.00116 |
+| Onset year      |                 10 |            1.430 | 0.15984 |
+
+Joint Wald tests for effect modification {.table .caption-top}
+
+The joint Wald test identifies a statistically significant interaction
+between transmission mode and **Census region** ($`p = 0.00116`$),
+indicating that the magnitude of the association between transmission
+mode and summer onset varies across regions.
+
+In contrast, the interaction between transmission mode and onset year is
+not statistically significant ($`p = 0.15984`$), suggesting insufficient
+evidence that the association varies across years.
+
+These findings suggest that the common odds ratio assumption may not be
+appropriate across Census regions.
+
+#### 4.4.3 Region-Specific and Year-Specific Odds Ratios
+
+To better understand the geographic and temporal patterns in the
+association, I examine the adjusted odds ratios comparing waterborne
+with foodborne outbreaks within each Census region and onset year.
+
+Code
+
+``` r
+
+interaction_results <- bind_rows(
+  interaction_region$results %>%
+    mutate(Modifier = "Census region"),
+
+  interaction_year$results %>%
+    mutate(Modifier = "Onset year")
+)
+
+interaction_results %>%
+  mutate(
+    CI = sprintf("%.2f–%.2f", Lower, Upper)
+  ) %>%
+  select(Modifier, Level, OR, CI) %>%
+  kable(
+    caption = "Adjusted odds ratios for summer onset by Census region and onset year",
+    col.names = c(
+      "Effect modifier",
+      "Stratum",
+      "OR",
+      "95% CI"
     ),
     digits = 2
   )
 ```
 
-| Transmission | Observed (%) | Standardized (%) |
-|:-------------|-------------:|-----------------:|
-| Foodborne    |        25.64 |             25.6 |
-| Waterborne   |        49.49 |             49.9 |
+| Effect modifier | Stratum   |   OR | 95% CI    |
+|:----------------|:----------|-----:|:----------|
+| Census region   | Northeast | 1.81 | 1.42–2.30 |
+| Census region   | Midwest   | 4.02 | 2.77–5.82 |
+| Census region   | South     | 2.32 | 1.61–3.35 |
+| Census region   | West      | 3.43 | 2.31–5.10 |
+| Onset year      | 2009      | 2.52 | 1.15–5.49 |
+| Onset year      | 2010      | 4.39 | 2.74–7.01 |
+| Onset year      | 2011      | 3.92 | 2.33–6.58 |
+| Onset year      | 2012      | 4.96 | 2.74–8.96 |
+| Onset year      | 2013      | 3.33 | 2.08–5.34 |
+| Onset year      | 2014      | 3.17 | 2.17–4.63 |
+| Onset year      | 2015      | 2.97 | 1.68–5.27 |
+| Onset year      | 2016      | 3.72 | 2.15–6.43 |
+| Onset year      | 2017      | 1.81 | 1.21–2.69 |
+| Onset year      | 2018      | 2.02 | 1.18–3.45 |
+| Onset year      | 2019      | 2.17 | 1.22–3.86 |
 
-Observed and standardized probabilities of summer onset {.table
-.caption-top}
+Adjusted odds ratios for summer onset by Census region and onset year
+{.table .caption-top}
+
+I visualize the stratum-specific odds ratios and their 95% confidence
+intervals using forest plots. The gray dashed line represents an odds
+ratio of 1, indicating no association, while the red dotted line
+represents the common adjusted odds ratio of 2.90 from the original
+adjusted logistic regression model.
 
 Code
 
 ``` r
 
-prob_diff <- (mean(prob_water) - mean(prob_food)) * 100
-
-round(prob_diff, 2)
+interaction_results %>%
+  mutate(
+    Level = factor(
+      Level,
+      levels = rev(unique(Level))
+    )
+  ) %>%
+  ggplot(aes(x = OR, y = Level)) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_vline(
+    xintercept = exp(
+      coef(model_adjusted)["transmissionWaterborne"]
+    ),
+    linetype = "dotted",
+    color = "#B22222"
+  ) +
+  geom_errorbar(
+    aes(xmin = Lower, xmax = Upper),
+    orientation = "y",
+    width = 0.15,
+    color = "#4C78A8"
+  ) +
+  geom_point(
+    color = "#4C78A8",
+    size = 2.5
+  ) +
+  facet_wrap(
+    ~ Modifier,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_x_log10() +
+  labs(
+    title = "Association between transmission mode and summer onset",
+    subtitle = "Blue: stratum-specific estimates; Red: common adjusted odds ratio",
+    x = "Adjusted odds ratio (log scale)",
+    y = NULL
+  ) +
+  theme_minimal()
 ```
 
-    [1] 24.3
+![](vignette1_files/figure-html/unnamed-chunk-38-1.png)
 
-After standardizing to the same distribution of Census region and
-outbreak onset year, the estimated probability of summer onset is
-**49.90%** for waterborne outbreaks and **25.60%** for foodborne
-outbreaks, corresponding to an absolute difference of **24.30**
-percentage points.
+As shown in the forest plots, **all region-specific and year-specific
+odds ratios are above 1, with their corresponding 95% confidence
+intervals excluding 1**. This indicates a consistently positive
+association between waterborne transmission and summer onset across
+regions and years.
 
-The standardized probabilities are similar to the observed
-probabilities, suggesting that accounting for geographic and temporal
-differences does not substantially change the observed seasonal
-difference between the two transmission groups.
+However, the magnitude of the association varies geographically. The
+largest estimated odds ratio is observed in the **Midwest (OR = 4.02,
+95% CI: 2.77–5.82)**, followed by the West (OR = 3.43), South (OR =
+2.32), and Northeast (OR = 1.81). Compared with the common adjusted odds
+ratio of 2.90, the estimated associations are stronger in the Midwest
+and West, and weaker in the Northeast and South. These findings are
+consistent with the statistically significant interaction between
+transmission mode and Census region.
+
+The year-specific odds ratios also show some variation, ranging from
+1.81 in 2017 to 4.96 in 2012. Although the estimated odds ratios appear
+to be lower in more recent years, the year-specific estimates generally
+have wider and overlapping confidence intervals. The joint Wald test
+does not provide sufficient evidence that the association varies across
+onset years.
+
+Overall, **the direction of the association is consistent across all
+regions and years, but its magnitude differs geographically**. A single
+common odds ratio may therefore mask important regional differences in
+seasonal patterns.
+
+Based on these findings, I retain the interaction between transmission
+mode and Census region, while continuing to adjust for onset year, when
+calculating standardized probabilities in the following section.
+
+### 4.5 Standardized Probabilities
+
+Although odds ratios quantify the strength of the association between
+transmission mode and summer onset, they are not always easy to
+interpret in terms of absolute differences in probability.
+
+To facilitate interpretation, I calculate standardized probabilities of
+summer onset for foodborne and waterborne outbreaks. Based on the
+findings in Section 4.4, I use the **logistic regression model that
+includes an interaction between transmission mode and Census region,
+while adjusting for onset year**.
+
+I calculate both overall and region-specific standardized probabilities
+to examine the magnitude of the association on the probability scale.
+
+#### 4.5.1 Overall Standardized Probabilities
+
+I define a reusable function to calculate standardized probabilities of
+summer onset for both transmission groups, and their absolute difference
+by averaging predicted probabilities over the same distribution of
+covariates.
+
+Code
+
+``` r
+
+standardize_probabilities <- function(model, data) {
+
+  # Predicted probabilities for foodborne outbreaks
+  prob_food <- predict(
+    model,
+    newdata = data %>%
+      mutate(transmission = "Foodborne"),
+    type = "response"
+  )
+
+  # Predicted probabilities for waterborne outbreaks
+  prob_water <- predict(
+    model,
+    newdata = data %>%
+      mutate(transmission = "Waterborne"),
+    type = "response"
+  )
+
+  # Calculate standardized probabilities and absolute difference
+  tibble(
+    Foodborne = mean(prob_food) * 100,
+    Waterborne = mean(prob_water) * 100,
+    Difference = (mean(prob_water) - mean(prob_food)) * 100
+  )
+}
+```
+
+I first calculate the overall standardized probabilities using the
+distribution of Census region and onset year in the entire study
+population.
+
+Code
+
+``` r
+
+overall_probs <- standardize_probabilities(
+  model = interaction_region$model,
+  data = outbreaks_interaction
+)
+
+overall_probs %>%
+  kable(
+    caption = "Overall standardized probabilities of summer onset",
+    col.names = c(
+      "Foodborne (%)",
+      "Waterborne (%)",
+      "Difference (percentage points)"
+    ),
+    digits = 2
+  )
+```
+
+| Foodborne (%) | Waterborne (%) | Difference (percentage points) |
+|--------------:|---------------:|-------------------------------:|
+|         25.61 |          50.63 |                          25.03 |
+
+Overall standardized probabilities of summer onset {.table .caption-top}
+
+After standardizing to the same distribution of Census region and onset
+year, the estimated probability of summer onset is **25.61% for
+foodborne outbreaks** and **50.63% for waterborne outbreaks**,
+corresponding to an absolute difference of **25.03 percentage points**.
+
+These estimates are similar to the observed proportions (25.64% and
+49.49%, respectively), suggesting that the overall seasonal difference
+between the two transmission groups remains consistent after accounting
+for geographic and temporal differences and regional effect
+modification.
+
+#### 4.5.2 Region-Specific Standardized Probabilities
+
+Given the statistically significant interaction between transmission
+mode and Census region, I also calculate standardized probabilities
+separately for each region.
+
+To make the regional estimates more comparable, I standardize all four
+Census regions to the same distribution of onset years in the entire
+study population.
+
+Code
+
+``` r
+
+region_levels <- levels(outbreaks_interaction$region)
+
+regional_probs <- lapply(region_levels, function(r) {
+
+  # Set Census region while retaining the distribution of onset years
+  region_data <- outbreaks_interaction %>%
+    mutate(
+      region = factor(r, levels = region_levels)
+    )
+
+  # Calculate standardized probabilities within the region
+  standardize_probabilities(
+    model = interaction_region$model,
+    data = region_data
+  ) %>%
+    mutate(Region = r)
+
+}) %>%
+  bind_rows() %>%
+  select(Region, Foodborne, Waterborne, Difference)
+
+regional_probs %>%
+  kable(
+    caption = "Region-specific standardized probabilities of summer onset",
+    col.names = c(
+      "Census region",
+      "Foodborne (%)",
+      "Waterborne (%)",
+      "Difference (percentage points)"
+    ),
+    digits = 2
+  )
+```
+
+| Census region | Foodborne (%) | Waterborne (%) | Difference (percentage points) |
+|:--------------|--------------:|---------------:|-------------------------------:|
+| Northeast     |         26.97 |          39.98 |                          13.01 |
+| Midwest       |         23.50 |          55.16 |                          31.66 |
+| South         |         26.10 |          45.03 |                          18.93 |
+| West          |         26.95 |          55.79 |                          28.84 |
+
+Region-specific standardized probabilities of summer onset {.table
+.caption-top}
+
+To visualize the regional differences, I compare the standardized
+probabilities of summer onset between foodborne and waterborne outbreaks
+across the four Census regions.
+
+Code
+
+``` r
+
+regional_probs %>%
+  select(Region, Foodborne, Waterborne) %>%
+  tidyr::pivot_longer(
+    cols = c(Foodborne, Waterborne),
+    names_to = "Transmission",
+    values_to = "Probability"
+  ) %>%
+  mutate(
+    Region = factor(Region, levels = region_levels)
+  ) %>%
+  ggplot(
+    aes(
+      x = Region,
+      y = Probability,
+      fill = Transmission
+    )
+  ) +
+  geom_col(
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  geom_text(
+    aes(label = sprintf("%.1f%%", Probability)),
+    position = position_dodge(width = 0.8),
+    vjust = -0.4,
+    size = 3.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Foodborne" = "#4C78A8",
+      "Waterborne" = "#E07B54"
+    )
+  ) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Standardized probabilities of summer onset by Census region",
+    x = "Census region",
+    y = "Standardized probability of summer onset",
+    fill = "Transmission mode"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+![](vignette1_files/figure-html/unnamed-chunk-42-1.png)
+
+The standardized probabilities of summer onset for foodborne outbreaks
+are relatively consistent across Census regions, ranging from 23.50% to
+26.97%. In contrast, the probabilities for waterborne outbreaks vary
+more substantially, ranging from 39.98% in the Northeast to 55.79% in
+the West.
+
+The absolute difference between the two transmission groups is largest
+in the Midwest (31.66 percentage points), followed by the West (28.84),
+South (18.93), and Northeast (13.01). These findings suggest that **the
+geographic variation in the association is largely driven by differences
+in the seasonal patterns of waterborne outbreaks**.
+
+This pattern further supports the presence of regional effect
+modification identified in Section 4.4.
 
 ## 5. Sensitivity Analysis
 
@@ -1290,62 +2054,263 @@ As described in Sections 2.1 and 2.6, I retain all eligible records in
 the primary analysis because identical recorded characteristics do not
 necessarily indicate duplicate outbreaks.
 
-To assess the robustness of the primary findings, I repeat the adjusted
-logistic regression using the sensitivity analysis dataset, which
-excludes 70 potentially duplicated records.
+To assess the robustness of the findings, I repeat the analysis after
+excluding 70 potentially duplicated foodborne outbreak records,
+resulting in a sensitivity analysis dataset of 9,948 outbreaks.
+
+I examine whether excluding these records affects the evidence of
+regional effect modification, the region-specific odds ratios, and the
+standardized probabilities of summer onset.
+
+### 5.1 Regional Effect Modification
+
+I apply the same regional interaction model and state-clustered robust
+standard errors used in Section 4.4 to the sensitivity analysis dataset.
 
 Code
 
 ``` r
 
-model_sensitivity <- glm(
-  summer ~ transmission + region + factor(year),
-  data = outbreaks_sensitivity,
-  family = binomial
+outbreaks_sensitivity_interaction <- outbreaks_sensitivity %>%
+  mutate(year = factor(year))
+
+sensitivity_region <- fit_interaction(
+  outbreaks_sensitivity_interaction,
+  modifier = "region"
 )
+```
+
+I first compare the joint Wald tests for the interaction between
+transmission mode and Census region.
+
+Code
+
+``` r
 
 bind_rows(
-  broom::tidy(
-    model_adjusted,
-    conf.int = TRUE,
-    exponentiate = TRUE
-  ) %>%
+  interaction_region$test %>%
     mutate(Analysis = "Primary analysis"),
 
-  broom::tidy(
-    model_sensitivity,
-    conf.int = TRUE,
-    exponentiate = TRUE
-  ) %>%
+  sensitivity_region$test %>%
     mutate(Analysis = "Sensitivity analysis")
 ) %>%
-  filter(term == "transmissionWaterborne") %>%
+  select(Analysis, df1, F.ratio, p.value) %>%
   mutate(
-    N = c(nrow(outbreaks_study), nrow(outbreaks_sensitivity)),
-    CI = sprintf("%.3f–%.3f", conf.low, conf.high)
+    p.value = format.pval(p.value, digits = 3)
   ) %>%
-  select(Analysis, N, estimate, CI) %>%
-  knitr::kable(
-    caption = "Comparison of primary and sensitivity analyses",
-    col.names = c("Analysis", "Outbreaks (n)", "OR", "95% CI"),
-    format.args = list(big.mark = ","),
+  kable(
+    caption = "Comparison of joint Wald tests for regional effect modification",
+    col.names = c(
+      "Analysis",
+      "Degrees of freedom",
+      "Wald F statistic",
+      "P-value"
+    ),
     digits = 3
   )
 ```
 
-| Analysis             | Outbreaks (n) |    OR | 95% CI      |
-|:---------------------|--------------:|------:|:------------|
-| Primary analysis     |        10,018 | 2.904 | 2.551–3.307 |
-| Sensitivity analysis |         9,948 | 2.894 | 2.542–3.295 |
+| Analysis             | Degrees of freedom | Wald F statistic | P-value |
+|:---------------------|-------------------:|-----------------:|:--------|
+| Primary analysis     |                  3 |            5.316 | 0.00116 |
+| Sensitivity analysis |                  3 |            5.272 | 0.00124 |
 
-Comparison of primary and sensitivity analyses {.table .caption-top}
+Comparison of joint Wald tests for regional effect modification {.table
+.caption-top}
 
-After excluding 70 potentially duplicated records, the adjusted odds
-ratio **decreases slightly from 2.904 to 2.894**, with nearly identical
-95% confidence intervals. This suggests that the inclusion of potential
-duplicate records has minimal impact on the estimated association
-between transmission mode and summer onset. The primary findings are
-therefore robust to the handling of potential duplicates.
+After excluding 70 potentially duplicated records, the interaction
+between transmission mode and Census region remains statistically
+significant ($`p = 0.00124`$), with a result very similar to that of the
+primary analysis ($`p = 0.00116`$). This suggests that the evidence of
+regional effect modification is robust to the handling of potential
+duplicate records.
+
+I then compare the region-specific odds ratios and their corresponding
+95% confidence intervals between the primary and sensitivity analyses.
+
+Code
+
+``` r
+
+interaction_region$results %>%
+  transmute(
+    Region = Level,
+    Primary_OR = OR,
+    Primary_CI = sprintf("%.2f–%.2f", Lower, Upper)
+  ) %>%
+  left_join(
+    sensitivity_region$results %>%
+      transmute(
+        Region = Level,
+        Sensitivity_OR = OR,
+        Sensitivity_CI = sprintf("%.2f–%.2f", Lower, Upper)
+      ),
+    by = "Region"
+  ) %>%
+  kable(
+    caption = "Comparison of region-specific odds ratios between primary and sensitivity analyses",
+    col.names = c(
+      "Census region",
+      "Primary OR",
+      "95% CI",
+      "Sensitivity OR",
+      "95% CI"
+    ),
+    digits = 2
+  )
+```
+
+| Census region | Primary OR | 95% CI    | Sensitivity OR | 95% CI    |
+|:--------------|-----------:|:----------|---------------:|:----------|
+| Northeast     |       1.81 | 1.42–2.30 |           1.80 | 1.42–2.30 |
+| Midwest       |       4.02 | 2.77–5.82 |           4.00 | 2.76–5.77 |
+| South         |       2.32 | 1.61–3.35 |           2.32 | 1.61–3.35 |
+| West          |       3.43 | 2.31–5.10 |           3.41 | 2.30–5.06 |
+
+Comparison of region-specific odds ratios between primary and
+sensitivity analyses {.table .caption-top}
+
+The region-specific odds ratios and their 95% confidence intervals
+remain nearly identical after excluding potential duplicate records. The
+estimated association remains strongest in the Midwest and weakest in
+the Northeast, with all four confidence intervals excluding 1. These
+findings suggest that the observed geographic differences are not driven
+by the inclusion of potentially duplicated records.
+
+### 5.2 Standardized Probabilities
+
+I repeat the standardized probability analysis using the regional
+interaction model fitted to the sensitivity analysis dataset.
+
+To ensure comparability, I use the same distributions of Census region
+and onset year for standardization as in the primary analysis.
+
+Code
+
+``` r
+
+overall_probs_sensitivity <- standardize_probabilities(
+  model = sensitivity_region$model,
+  data = outbreaks_interaction
+)
+```
+
+Code
+
+``` r
+
+bind_rows(
+  overall_probs %>%
+    mutate(Analysis = "Primary analysis"),
+
+  overall_probs_sensitivity %>%
+    mutate(Analysis = "Sensitivity analysis")
+) %>%
+  select(Analysis, Foodborne, Waterborne, Difference) %>%
+  kable(
+    caption = "Comparison of overall standardized probabilities",
+    col.names = c(
+      "Analysis",
+      "Foodborne (%)",
+      "Waterborne (%)",
+      "Difference (percentage points)"
+    ),
+    digits = 2
+  )
+```
+
+| Analysis | Foodborne (%) | Waterborne (%) | Difference (percentage points) |
+|:---|---:|---:|---:|
+| Primary analysis | 25.61 | 50.63 | 25.03 |
+| Sensitivity analysis | 25.67 | 50.63 | 24.95 |
+
+Comparison of overall standardized probabilities {.table .caption-top}
+
+After excluding potential duplicate records, the overall standardized
+probabilities remain nearly unchanged. The absolute difference between
+waterborne and foodborne outbreaks **decreases slightly from 25.03 to
+24.95 percentage points**, indicating that the handling of potential
+duplicates has minimal impact on the overall estimated difference in
+summer onset probability.
+
+I further examine whether excluding potential duplicate records affects
+the region-specific differences in standardized probabilities.
+
+Code
+
+``` r
+
+regional_probs_sensitivity <- lapply(region_levels, function(r) {
+
+  region_data <- outbreaks_interaction %>%
+    mutate(
+      region = factor(r, levels = region_levels)
+    )
+
+  standardize_probabilities(
+    model = sensitivity_region$model,
+    data = region_data
+  ) %>%
+    mutate(Region = r)
+
+}) %>%
+  bind_rows() %>%
+  select(Region, Foodborne, Waterborne, Difference)
+```
+
+Code
+
+``` r
+
+regional_probs %>%
+  select(
+    Region,
+    Primary = Difference
+  ) %>%
+  left_join(
+    regional_probs_sensitivity %>%
+      select(
+        Region,
+        Sensitivity = Difference
+      ),
+    by = "Region"
+  ) %>%
+  mutate(
+    Change = Sensitivity - Primary
+  ) %>%
+  kable(
+    caption = "Comparison of region-specific standardized probability differences",
+    col.names = c(
+      "Census region",
+      "Primary difference (pp)",
+      "Sensitivity difference (pp)",
+      "Change (pp)"
+    ),
+    digits = 2
+  )
+```
+
+| Census region | Primary difference (pp) | Sensitivity difference (pp) | Change (pp) |
+|:---|---:|---:|---:|
+| Northeast | 13.01 | 12.99 | -0.02 |
+| Midwest | 31.66 | 31.56 | -0.10 |
+| South | 18.93 | 18.91 | -0.02 |
+| West | 28.84 | 28.72 | -0.12 |
+
+Comparison of region-specific standardized probability differences
+{.table .caption-top}
+
+The region-specific standardized probability differences also remain
+consistent after excluding duplicates, with absolute changes of no more
+than 0.12 percentage points. The Midwest continues to have the largest
+difference between transmission groups, while the Northeast has the
+smallest.
+
+Overall, the sensitivity analysis produces results nearly identical to
+those of the primary analysis across all examined measures. This
+suggests that **both the overall association between transmission mode
+and summer onset and the observed regional differences are robust to the
+handling of potential duplicate records**.
 
 ## 6. Findings and Limitations
 
@@ -1353,30 +2318,52 @@ therefore robust to the handling of potential duplicates.
 
 Based on the analysis of 10,018 foodborne and waterborne outbreak
 records with onset between 2009 and 2019, I find that **waterborne
-outbreaks are more likely than foodborne outbreaks to begin during the
-summer months**.
+outbreaks are more likely to begin during the summer months than
+foodborne outbreaks**.
 
-Waterborne outbreaks exhibit a distinct seasonal pattern, with a peak in
-July, while foodborne outbreaks are more evenly distributed throughout
-the year. Although the magnitude of the seasonal difference varies
-geographically and over time, **a higher proportion of summer onset
-among waterborne outbreaks is consistently observed across all four
-Census regions and all 11 years of the study period**.
+The main findings are summarized below:
 
-After adjusting for Census region and outbreak onset year, the odds of
-summer onset are approximately **2.9 times** as high among waterborne
-outbreaks as among foodborne outbreaks (**95% CI: 2.55–3.31**). The
-standardized probabilities further demonstrate a substantial difference
-of **24.3 percentage points** between the two transmission groups. The
-sensitivity analysis also shows that the handling of potential
-duplicates has minimal impact on the estimated association.
+- **Overall seasonal patterns:** Approximately 49.49% of waterborne
+  outbreaks begin during summer, compared with 25.64% of foodborne
+  outbreaks. Waterborne outbreaks exhibit a distinct seasonal peak in
+  July, while foodborne outbreaks are more evenly distributed throughout
+  the year.
 
-From a public health perspective, these findings suggest that outbreak
-surveillance and prevention efforts may benefit from considering
-transmission-specific seasonal patterns. In particular, greater
-attention to waterborne outbreak prevention before and during the summer
-months may be warranted, while foodborne outbreak prevention remains
-important throughout the year.
+- **Association after accounting for within-state correlation:** After
+  adjusting for Census region and onset year, the odds of summer onset
+  are 2.90 times as high among waterborne outbreaks as among foodborne
+  outbreaks. The mixed-effects model suggests relatively weak
+  within-state correlation (ICC = 1.12%), while the use of
+  state-clustered robust standard errors produces a wider confidence
+  interval (95% CI: 2.23–3.79). Overall, the association remains
+  statistically significant across all modeling approaches.
+
+- **Geographic and temporal differences:** There is statistically
+  significant evidence of effect modification by Census region
+  ($`p = 0.00116`$), with region-specific odds ratios ranging from 1.81
+  in the Northeast to 4.02 in the Midwest. In contrast, there is
+  insufficient evidence of effect modification by onset year
+  ($`p = 0.15984`$).
+
+- **Standardized probabilities:** After accounting for regional effect
+  modification and onset year, the overall standardized probability of
+  summer onset is 50.63% for waterborne outbreaks and 25.61% for
+  foodborne outbreaks, corresponding to an absolute difference of 25.03
+  percentage points. This difference varies geographically, ranging from
+  13.01 percentage points in the Northeast to 31.66 percentage points in
+  the Midwest.
+
+- **Robustness of findings:** Excluding 70 potentially duplicated
+  foodborne outbreak records has minimal impact on the evidence of
+  regional effect modification, region-specific odds ratios, or
+  standardized probabilities.
+
+Public health agencies could prioritize waterborne outbreak surveillance
+and prevention before and during the summer months, particularly in the
+Midwest and West, where waterborne outbreaks show stronger summer
+seasonality. In contrast, foodborne outbreaks are more evenly
+distributed throughout the year, highlighting the importance of
+year-round food safety surveillance and prevention.
 
 ### 6.2 Limitations
 
@@ -1392,15 +2379,29 @@ patterns.
 **Generalizability:** The analysis is restricted to outbreaks reported
 within a single U.S. state or the District of Columbia with onset
 between 2009 and 2019. The findings may not generalize to multistate
-outbreaks, other jurisdictions, or more recent years.
+outbreaks, other locations, unreported outbreaks, or more recent years.
+
+**Potential correlation among outbreaks:** Although I account for
+within-state correlation using mixed-effects logistic regression and
+state-clustered robust standard errors, these approaches do not
+necessarily capture all sources of dependence. Outbreaks in different
+states may share environmental conditions, contamination sources, or
+other characteristics. Such correlation across states remains
+unaccounted for.
 
 **Limited covariate adjustment:** Although I account for Census region
 and outbreak onset year, the analysis does not consider other factors
-that may help explain seasonal patterns, such as weather conditions,
-etiologic agents, exposure settings, and human behavior. Additionally,
-the adjusted logistic regression model assumes a common odds ratio
-across regions and years, despite the geographic and temporal variation
-observed in the descriptive analysis.
+that may influence seasonal patterns, such as temperature,
+precipitation, etiologic agents, exposure settings, and human behavior.
+These factors may also help explain the observed geographic differences.
+
+**Effect modification:** Although the analysis identifies evidence of
+geographic effect modification, Census regions are broad geographic
+categories that may conceal differences between individual states or
+local areas. In addition, insufficient evidence of effect modification
+by onset year does not establish that the association is constant over
+time. The interaction analyses are exploratory and should be interpreted
+accordingly.
 
 **Interpretation of the outcome:** This analysis examines the
 probability of summer onset among reported outbreaks rather than
@@ -1415,7 +2416,13 @@ interpreted as causal effects.
 Future analyses could investigate whether seasonal patterns differ by
 etiologic agent, exposure setting, or type of water exposure.
 Incorporating environmental information, such as temperature and
-precipitation, may also help explain the stronger summer seasonality
-observed among waterborne outbreaks. Extending the study period could
-provide further insight into whether these seasonal patterns have
-changed in more recent years.
+precipitation, may help explain why waterborne outbreaks exhibit
+stronger summer seasonality in some regions than others.
+
+More detailed geographic information could also support state-level or
+spatial analyses to examine local variation and account for potential
+dependence between neighboring states.
+
+Finally, extending the study period to include more recent years could
+provide further insight into whether transmission-specific seasonal
+patterns and geographic differences have changed over time.

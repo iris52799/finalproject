@@ -71,11 +71,11 @@
 
     <section class="level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
 </h2>
-<p>Foodborne and waterborne disease outbreaks remain important public health concerns in the United States. Understanding their seasonal patterns may help inform disease surveillance and guide the timing of prevention efforts.</p>
+<p>Foodborne and waterborne disease outbreaks remain important public health concerns in the United States. Understanding their seasonal and geographic patterns may help guide the timing of disease surveillance and prevention efforts.</p>
 <p><strong>Research question:</strong> Among outbreaks with onset between 2009 and 2019 reported to the CDC in a single U.S. state or the District of Columbia, were waterborne outbreaks more likely than foodborne outbreaks to start during the summer months (June–August)?</p>
-<p><strong>Methods:</strong> I use data from the CDC National Outbreak Reporting System (NORS) to study seasonal patterns of foodborne and waterborne outbreaks. I use descriptive statistics and plots to compare when outbreaks begin throughout the year. I then fit logistic regression models to examine the association between transmission mode and summer onset, accounting for Census region and outbreak onset year. I also calculate standardized probabilities to compare the probability of summer onset between the two transmission groups.</p>
-<p><strong>Results:</strong> Of the 10,018 outbreaks included in the analysis, 8,933 were foodborne and 1,085 were waterborne. Nearly half (49.49%) of waterborne outbreaks began during the summer months, compared with 25.64% of foodborne outbreaks. This pattern was observed across all four Census regions and all 11 years of the study period. After adjusting for Census region and outbreak onset year, the odds of summer onset were 2.90 times as high among waterborne outbreaks as among foodborne outbreaks (95% CI: 2.55–3.31). The standardized probability of summer onset was 49.90% for waterborne outbreaks and 25.60% for foodborne outbreaks, a difference of 24.30 percentage points. Removing potentially duplicated records had little impact on the results.</p>
-<p><strong>Conclusion:</strong> Waterborne outbreaks were more likely to begin during the summer months than foodborne outbreaks, even after accounting for differences in region and year. These findings may help public health authorities plan the timing of prevention and surveillance efforts, with greater attention to waterborne outbreaks before and during the summer and continued attention to foodborne outbreaks throughout the year.</p>
+<p><strong>Methods:</strong> I use data from the CDC National Outbreak Reporting System (NORS) to examine seasonal patterns of foodborne and waterborne outbreaks. I fit logistic regression models to estimate the association between transmission mode and summer onset, adjusting for Census region and onset year. Mixed-effects logistic regression and state-clustered robust standard errors are used to account for potential within-state correlation. I examine effect modification by Census region and onset year, calculate standardized probabilities, and conduct a sensitivity analysis excluding potentially duplicated records.</p>
+<p><strong>Results:</strong> Of the 10,018 outbreaks included in the analysis, 8,933 were foodborne and 1,085 were waterborne. Nearly half (49.49%) of waterborne outbreaks began during summer, compared with 25.64% of foodborne outbreaks. After adjusting for Census region and onset year and accounting for within-state correlation using clustered robust standard errors, the odds of summer onset were 2.90 times as high among waterborne outbreaks (95% CI: 2.23–3.79). There was evidence of effect modification by Census region (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.00116</mn></mrow><annotation encoding="application/x-tex">p = 0.00116</annotation></semantics></math>), but not by onset year (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.15984</mn></mrow><annotation encoding="application/x-tex">p = 0.15984</annotation></semantics></math>). After accounting for regional effect modification, the overall standardized probabilities of summer onset were 50.63% for waterborne outbreaks and 25.61% for foodborne outbreaks, a difference of 25.03 percentage points. This difference ranged from 13.01 percentage points in the Northeast to 31.66 percentage points in the Midwest. The findings remained consistent after excluding potentially duplicated records.</p>
+<p><strong>Conclusion:</strong> Waterborne outbreaks were more likely to begin during summer than foodborne outbreaks across all Census regions and onset years, although the magnitude of the association varied geographically. Public health agencies could prioritize waterborne outbreak prevention before and during summer, particularly in the Midwest and West, while maintaining year-round foodborne outbreak prevention efforts.</p>
 </section><section class="level2"><h2 id="data-provenance">1. Data Provenance<a class="anchor" aria-label="anchor" href="#data-provenance"></a>
 </h2>
 <section class="level3"><h3 id="data-source">1.1 Data Source<a class="anchor" aria-label="anchor" href="#data-source"></a>
@@ -91,6 +91,13 @@
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yihui.org/knitr/" class="external-link">knitr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://broom.tidymodels.org/" class="external-link">broom</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lme4/lme4/" class="external-link">lme4</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sandwich.R-Forge.R-project.org/" class="external-link">sandwich</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">lmtest</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"waterborne"</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span></code></pre></div>
 </details>
@@ -202,7 +209,7 @@ $ illnesses    &lt;chr&gt; "2", "3", "98", "2", "200", "3", "3500", "68", "187",
 <span>    unique_id <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/n_distinct.html" class="external-link">n_distinct</a></span><span class="op">(</span><span class="va">`:id`</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    duplicate_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">`:id`</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">`:id`</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Summary of row identifiers in the original outbreak dataset"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Total records"</span>,</span>
@@ -269,7 +276,7 @@ $ illnesses    &lt;chr&gt; "2", "3", "98", "2", "200", "3", "3500", "68", "187",
 <span>    same_created <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_created</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    same_updated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_updated</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Comparison of metadata within groups of records with identical outbreak characteristics"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Total groups"</span>,</span>
@@ -336,7 +343,7 @@ $ illnesses    &lt;chr&gt; "2", "3", "98", "2", "200", "3", "3500", "68", "187",
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outbreaks_clean</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">==</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"Variable"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"Missing"</span></span>
@@ -344,7 +351,7 @@ $ illnesses    &lt;chr&gt; "2", "3", "98", "2", "200", "3", "3500", "68", "187",
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    Percentage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">Missing</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">outbreaks_clean</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Missingness of selected variables before applying study eligibility criteria"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Variable"</span>,</span>
@@ -399,7 +406,7 @@ $ illnesses    &lt;chr&gt; "2", "3", "98", "2", "200", "3", "3500", "68", "187",
 <ul>
 <li>Outbreak onset between 2009 and 2019 (inclusive).</li>
 <li>Primary mode of transmission recorded as foodborne or waterborne.</li>
-<li>Outbreak location within a single U.S. state or the District of Columbia.</li>
+<li>Outbreak location within a single U.S. state or DC.</li>
 <li>Valid outbreak onset month (1–12).</li>
 </ul>
 <p>I first examine the available onset years, months, transmission modes, and geographic locations.</p>
@@ -465,7 +472,7 @@ Environmental contamination other than food/water
 [57] "Wisconsin"                        "Wyoming"                         </code></pre>
 </div>
 </div>
-<p>The original dataset covers 1971–2023 and contains six categories of primary transmission mode. All recorded onset months are valid. Geographic locations include the 50 U.S. states, the District of Columbia, multistate outbreaks, and other jurisdictions.</p>
+<p>The original dataset covers 1971–2023 and contains six categories of primary transmission mode. All recorded onset months are valid. Geographic locations include the 50 U.S. states, DC, multistate outbreaks, and other jurisdictions.</p>
 <p>I apply the eligibility criteria sequentially and record the number of outbreaks retained at each step.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
@@ -512,7 +519,7 @@ Environmental contamination other than food/water
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Excluded <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Excluded</span><span class="op">)</span>, <span class="st">"-"</span>, </span>
 <span>                         <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">Excluded</span>, big.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Selection of the study population"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Eligibility criterion"</span>,</span>
@@ -621,7 +628,7 @@ Environmental contamination other than food/water
 <span>  <span class="op">)</span></span></code></pre></div>
 </details>
 </div>
-<p>To account for geographic differences in seasonal patterns, I classify each outbreak into one of the four U.S. Census regions using the reported state. The District of Columbia is classified as part of the South region.</p>
+<p>To account for geographic differences in seasonal patterns, I classify each outbreak into one of the four U.S. Census regions using the reported state. DC is classified as part of the South region.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">region_lookup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -648,7 +655,7 @@ Environmental contamination other than food/water
 <code class="sourceCode R"><span><span class="va">outbreaks_study</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">summer</span>, <span class="va">transmission</span>, <span class="va">region</span>, <span class="va">year</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Missing values in the analytical variables after variable construction"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Summer onset"</span>,</span>
@@ -812,7 +819,7 @@ Environmental contamination other than food/water
 <span>    <span class="va">transmission</span>, <span class="va">outbreaks</span>, <span class="va">pct_outbreaks</span>,</span>
 <span>    <span class="va">illnesses_iqr</span>, <span class="va">summer_n</span>, <span class="va">summer_pct</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Characteristics of outbreaks by transmission mode"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Transmission"</span>,</span>
@@ -923,7 +930,7 @@ Environmental contamination other than food/water
 <span><span class="op">}</span></span></code></pre></div>
 </details>
 </div>
-<section class="level4"><h4 id="geographic-patterns">Geographic Patterns<a class="anchor" aria-label="anchor" href="#geographic-patterns"></a>
+<section class="level4"><h4 id="geographic-patterns">3.3.1 Geographic Patterns<a class="anchor" aria-label="anchor" href="#geographic-patterns"></a>
 </h4>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
@@ -947,7 +954,7 @@ Environmental contamination other than food/water
 </div>
 <p>Across all four Census regions, waterborne outbreaks have a higher proportion of summer onset than foodborne outbreaks. The difference is most pronounced in the Midwest and West and least pronounced in the Northeast.</p>
 <p>While the proportion of summer onset among foodborne outbreaks remains relatively consistent across regions, waterborne outbreaks exhibit greater geographic variation. These findings suggest that the observed association between transmission mode and summer onset is not limited to a particular geographic region.</p>
-</section><section class="level4"><h4 id="temporal-patterns">Temporal Patterns<a class="anchor" aria-label="anchor" href="#temporal-patterns"></a>
+</section><section class="level4"><h4 id="temporal-patterns">3.3.2 Temporal Patterns<a class="anchor" aria-label="anchor" href="#temporal-patterns"></a>
 </h4>
 <p>I examine the proportion of outbreaks with summer onset by year to assess whether the seasonal difference between foodborne and waterborne outbreaks persists throughout the study period.</p>
 <div class="cell">
@@ -977,7 +984,7 @@ Environmental contamination other than food/water
 <p>These findings suggest that the observed seasonal difference between the two transmission groups is persistent over the study period rather than driven by a particular year.</p>
 </section></section></section><section class="level2"><h2 id="statistical-analysis">4. Statistical Analysis<a class="anchor" aria-label="anchor" href="#statistical-analysis"></a>
 </h2>
-<p>To address the research question, I use logistic regression to estimate the association between transmission mode and summer onset. I first estimate the unadjusted association and then account for geographic and temporal differences. I also calculate standardized probabilities to facilitate interpretation of the adjusted results.</p>
+<p>To address the research question, I first use logistic regression to estimate the unadjusted and adjusted associations between transmission mode and summer onset. I then examine potential within-state correlation and investigate whether the association varies across Census regions and onset years. Finally, I calculate standardized probabilities to facilitate interpretation of the adjusted results.</p>
 <section class="level3"><h3 id="unadjusted-logistic-regression">4.1 Unadjusted Logistic Regression<a class="anchor" aria-label="anchor" href="#unadjusted-logistic-regression"></a>
 </h3>
 <p>Since summer onset is a binary outcome, I fit a logistic regression model with transmission mode as the only predictor:</p>
@@ -1019,7 +1026,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <p>I exponentiate the regression coefficient and its 95% confidence interval to obtain the odds ratio and corresponding confidence interval.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
 <span>  <span class="va">model_unadjusted</span>,</span>
 <span>  conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -1030,7 +1037,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f–%.3f"</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">term</span>, <span class="va">estimate</span>, <span class="va">CI</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Unadjusted association between transmission mode and summer onset"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Comparison"</span>, <span class="st">"OR"</span>, <span class="st">"95% CI"</span><span class="op">)</span>,</span>
 <span>    digits <span class="op">=</span> <span class="fl">3</span></span>
@@ -1103,14 +1110,14 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
 <span>    <span class="va">model_unadjusted</span>,</span>
 <span>    conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Unadjusted"</span><span class="op">)</span>,</span>
 <span></span>
-<span>  <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
 <span>    <span class="va">model_adjusted</span>,</span>
 <span>    conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -1122,7 +1129,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f–%.3f"</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">estimate</span>, <span class="va">CI</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>    caption <span class="op">=</span> <span class="st">"Comparison of unadjusted and adjusted odds ratios for summer onset"</span>,</span>
 <span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Model"</span>, <span class="st">"OR"</span>, <span class="st">"95% CI"</span><span class="op">)</span>,</span>
 <span>    digits <span class="op">=</span> <span class="fl">3</span></span>
@@ -1152,165 +1159,1134 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </div>
 <p>After adjusting for Census region and outbreak onset year, the odds of summer onset are <strong>2.90</strong> times as high among waterborne outbreaks as among foodborne outbreaks (<strong>95% CI: 2.55–3.31</strong>).</p>
 <p>The adjusted odds ratio is similar to the unadjusted odds ratio (2.84), suggesting that accounting for geographic and temporal differences does not substantially change the estimated association between transmission mode and summer onset.</p>
-</section><section class="level3"><h3 id="standardized-probabilities">4.3 Standardized Probabilities<a class="anchor" aria-label="anchor" href="#standardized-probabilities"></a>
+</section><section class="level3"><h3 id="accounting-for-within-state-correlation">4.3 Accounting for Within-State Correlation<a class="anchor" aria-label="anchor" href="#accounting-for-within-state-correlation"></a>
 </h3>
-<p>To facilitate interpretation of the adjusted association, I calculate standardized probabilities of summer onset for foodborne and waterborne outbreaks using the adjusted logistic regression model. Both transmission groups are standardized to the same distribution of Census region and outbreak onset year in the study population.</p>
+<p>The previous logistic regression models assume that individual outbreaks are independent after accounting for Census region and onset year. However, outbreaks occurring within the same state may share environmental conditions, population characteristics, and surveillance and reporting practices.</p>
+<p>To investigate whether potential within-state correlation affects the estimated association between transmission mode and summer onset, I use two approaches:</p>
+<ul>
+<li>Mixed-effects logistic regression with a state-specific random intercept.</li>
+<li>Logistic regression with state-clustered robust standard errors.</li>
+</ul>
+<section class="level4"><h4 id="mixed-effects-logistic-regression">4.3.1 Mixed-Effects Logistic Regression<a class="anchor" aria-label="anchor" href="#mixed-effects-logistic-regression"></a>
+</h4>
+<p>I first fit a mixed-effects logistic regression model with a state-specific random intercept, while retaining Census region and onset year as fixed effects. This allows the baseline odds of summer onset to vary across states.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prob_food</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span></span>
-<span>  <span class="va">model_adjusted</span>,</span>
-<span>  newdata <span class="op">=</span> <span class="va">outbreaks_study</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>transmission <span class="op">=</span> <span class="st">"Foodborne"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"response"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">prob_water</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span></span>
-<span>  <span class="va">model_adjusted</span>,</span>
-<span>  newdata <span class="op">=</span> <span class="va">outbreaks_study</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>transmission <span class="op">=</span> <span class="st">"Waterborne"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"response"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  Transmission <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Foodborne"</span>, <span class="st">"Waterborne"</span><span class="op">)</span>,</span>
-<span>  Observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">outbreaks_study</span><span class="op">$</span><span class="va">summer</span><span class="op">[</span></span>
-<span>      <span class="va">outbreaks_study</span><span class="op">$</span><span class="va">transmission</span> <span class="op">==</span> <span class="st">"Foodborne"</span></span>
-<span>    <span class="op">]</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">outbreaks_study</span><span class="op">$</span><span class="va">summer</span><span class="op">[</span></span>
-<span>      <span class="va">outbreaks_study</span><span class="op">$</span><span class="va">transmission</span> <span class="op">==</span> <span class="st">"Waterborne"</span></span>
-<span>    <span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>,</span>
-<span>  Standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_food</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_water</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
-<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>    caption <span class="op">=</span> <span class="st">"Observed and standardized probabilities of summer onset"</span>,</span>
-<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Transmission"</span>,</span>
-<span>      <span class="st">"Observed (%)"</span>,</span>
-<span>      <span class="st">"Standardized (%)"</span></span>
-<span>    <span class="op">)</span>,</span>
-<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
-</details><div class="cell-output-display">
-<table class="table caption-top">
-<caption>Observed and standardized probabilities of summer onset</caption>
-<thead><tr class="header">
-<th style="text-align: left;">Transmission</th>
-<th style="text-align: right;">Observed (%)</th>
-<th style="text-align: right;">Standardized (%)</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Foodborne</td>
-<td style="text-align: right;">25.64</td>
-<td style="text-align: right;">25.6</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Waterborne</td>
-<td style="text-align: right;">49.49</td>
-<td style="text-align: right;">49.9</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prob_diff</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_water</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_food</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">prob_diff</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>[1] 24.3</code></pre>
-</div>
-</div>
-<p>After standardizing to the same distribution of Census region and outbreak onset year, the estimated probability of summer onset is <strong>49.90%</strong> for waterborne outbreaks and <strong>25.60%</strong> for foodborne outbreaks, corresponding to an absolute difference of <strong>24.30</strong> percentage points.</p>
-<p>The standardized probabilities are similar to the observed probabilities, suggesting that accounting for geographic and temporal differences does not substantially change the observed seasonal difference between the two transmission groups.</p>
-</section></section><section class="level2"><h2 id="sensitivity-analysis">5. Sensitivity Analysis<a class="anchor" aria-label="anchor" href="#sensitivity-analysis"></a>
-</h2>
-<p>As described in Sections 2.1 and 2.6, I retain all eligible records in the primary analysis because identical recorded characteristics do not necessarily indicate duplicate outbreaks.</p>
-<p>To assess the robustness of the primary findings, I repeat the adjusted logistic regression using the sensitivity analysis dataset, which excludes 70 potentially duplicated records.</p>
-<div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">model_sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span></span>
-<span>  <span class="va">summer</span> <span class="op">~</span> <span class="va">transmission</span> <span class="op">+</span> <span class="va">region</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">outbreaks_sensitivity</span>,</span>
+<code class="sourceCode R"><span><span class="va">model_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer</a></span><span class="op">(</span></span>
+<span>  <span class="va">summer</span> <span class="op">~</span> <span class="va">transmission</span> <span class="op">+</span> <span class="va">region</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">state</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">outbreaks_study</span>,</span>
 <span>  family <span class="op">=</span> <span class="va">binomial</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
-<span>    <span class="va">model_adjusted</span>,</span>
-<span>    conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Primary analysis"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: binomial  ( logit )
+Formula: summer ~ transmission + region + factor(year) + (1 | state)
+   Data: outbreaks_study
+
+      AIC       BIC    logLik -2*log(L)  df.resid
+  11661.3   11776.7   -5814.7   11629.3     10002
+
+Scaled residuals:
+    Min      1Q  Median      3Q     Max
+-1.2940 -0.6094 -0.5648  1.0267  2.2628
+
+Random effects:
+ Groups Name        Variance Std.Dev.
+ state  (Intercept) 0.03739  0.1934
+Number of obs: 10018, groups:  state, 51
+
+Fixed effects:
+                        Estimate Std. Error z value Pr(&gt;|z|)
+(Intercept)            -0.922754   0.127279  -7.250 4.17e-13 ***
+transmissionWaterborne  1.079116   0.067039  16.097  &lt; 2e-16 ***
+regionMidwest          -0.034931   0.124621  -0.280  0.77925
+regionSouth            -0.007455   0.123050  -0.061  0.95169
+regionWest              0.071889   0.125145   0.574  0.56567
+factor(year)2010       -0.065367   0.113090  -0.578  0.56326
+factor(year)2011       -0.061258   0.114973  -0.533  0.59417
+factor(year)2012       -0.347326   0.117962  -2.944  0.00324 **
+factor(year)2013       -0.037422   0.114142  -0.328  0.74302
+factor(year)2014        0.009031   0.111230   0.081  0.93529
+factor(year)2015       -0.126343   0.111959  -1.128  0.25912
+factor(year)2016       -0.213976   0.113183  -1.891  0.05869 .
+factor(year)2017       -0.136597   0.112523  -1.214  0.22477
+factor(year)2018       -0.099711   0.108268  -0.921  0.35707
+factor(year)2019        0.011987   0.112273   0.107  0.91497
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Correlation matrix not shown by default, as p = 15 &gt; 12.
+Use print(x, correlation=TRUE)  or
+    vcov(x)        if you need it</code></pre>
+</div>
+</div>
+<p>I examine the estimated between-state variation and check whether the model has a singular fit.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code> Groups Name        Std.Dev.
+ state  (Intercept) 0.19336 </code></pre>
+</div>
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/isSingular.html" class="external-link">isSingular</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+</div>
+<p>The model includes 10,018 outbreaks across 50 U.S. states and the District of Columbia. The estimated between-state variance is 0.0374, with a standard deviation of 0.1934. The model does not have a singular fit.</p>
+<p>To quantify the degree of within-state correlation, I calculate the intraclass correlation coefficient (ICC) using the latent variable approach for multilevel logistic regression described by <a href="https://doi.org/10.1002/sim.7336" class="external-link">Austin and Merlo (2017)</a>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>C</mi><mi>C</mi><mo>=</mo><mfrac><msubsup><mi>σ</mi><mtext mathvariant="normal">state</mtext><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mtext mathvariant="normal">state</mtext><mn>2</mn></msubsup><mo>+</mo><msup><mi>π</mi><mn>2</mn></msup><mi>/</mi><mn>3</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+ICC = \frac{\sigma^2_{\text{state}}}
+{\sigma^2_{\text{state}} + \pi^2/3}
+</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mtext mathvariant="normal">state</mtext><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma^2_{\text{state}}</annotation></semantics></math> represents the variance of the state-specific random intercepts, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\pi^2/3</annotation></semantics></math> represents the residual variance on the latent logistic scale.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb59"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">state_variance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span><span class="op">$</span><span class="va">state</span><span class="op">)</span></span>
+<span><span class="va">icc</span> <span class="op">&lt;-</span> <span class="va">state_variance</span> <span class="op">/</span> <span class="op">(</span><span class="va">state_variance</span> <span class="op">+</span> <span class="va">pi</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">icc</span> <span class="op">*</span> <span class="fl">100</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.12</code></pre>
+</div>
+</div>
+<p>The estimated ICC is <strong>1.12%</strong>, indicating that after accounting for transmission mode, Census region, and onset year, only 1.12% of the remaining variation in the underlying likelihood of summer onset is explained by differences between states. This suggests <strong>relatively weak correlation among outbreaks within the same state</strong>.</p>
+</section><section class="level4"><h4 id="logistic-regression-with-clustered-robust-standard-errors">4.3.2 Logistic Regression with Clustered Robust Standard Errors<a class="anchor" aria-label="anchor" href="#logistic-regression-with-clustered-robust-standard-errors"></a>
+</h4>
+<p>As an alternative approach, I calculate state-clustered robust standard errors for the original adjusted logistic regression model.</p>
+<p>Unlike mixed-effects logistic regression, this approach does not introduce state-specific random intercepts or change the estimated regression coefficients. Instead, it adjusts the covariance matrix of the estimated coefficients to account for potential correlation among outbreaks within the same state, without specifying a particular correlation structure within states.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb61"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">vcov_clustered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://sandwich.R-Forge.R-project.org/reference/vcovCL.html" class="external-link">vcovCL</a></span><span class="op">(</span></span>
+<span>  <span class="va">model_adjusted</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="op">~</span> <span class="va">state</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"HC1"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span></span>
-<span>    <span class="va">model_sensitivity</span>,</span>
-<span>    conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Sensitivity analysis"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/lmtest/man/coeftest.html" class="external-link">coeftest</a></span><span class="op">(</span></span>
+<span>  <span class="va">model_adjusted</span>,</span>
+<span>  vcov. <span class="op">=</span> <span class="va">vcov_clustered</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>
+z test of coefficients:
+
+                        Estimate Std. Error z value  Pr(&gt;|z|)
+(Intercept)            -0.979753   0.104903 -9.3396 &lt; 2.2e-16 ***
+transmissionWaterborne  1.066248   0.135682  7.8584 3.889e-15 ***
+regionMidwest          -0.061313   0.080236 -0.7642  0.444773
+regionSouth            -0.010381   0.095406 -0.1088  0.913356
+regionWest              0.084921   0.102532  0.8282  0.407534
+factor(year)2010       -0.055512   0.137462 -0.4038  0.686336
+factor(year)2011       -0.058406   0.110258 -0.5297  0.596303
+factor(year)2012       -0.347701   0.125704 -2.7660  0.005674 **
+factor(year)2013       -0.029287   0.146098 -0.2005  0.841120
+factor(year)2014        0.018080   0.143871  0.1257  0.899994
+factor(year)2015       -0.120010   0.107731 -1.1140  0.265288
+factor(year)2016       -0.206972   0.115311 -1.7949  0.072670 .
+factor(year)2017       -0.124701   0.106183 -1.1744  0.240236
+factor(year)2018       -0.083079   0.113833 -0.7298  0.465494
+factor(year)2019        0.016626   0.104133  0.1597  0.873146
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>The regression coefficients remain unchanged from the original adjusted logistic regression model. However, the standard error for transmission mode increases to <strong>0.136</strong> after accounting for within-state correlation, indicating greater uncertainty in the estimated association.</p>
+</section><section class="level4"><h4 id="comparison-of-results">4.3.3 Comparison of Results<a class="anchor" aria-label="anchor" href="#comparison-of-results"></a>
+</h4>
+<p>I compare the adjusted odds ratios, standard errors, and 95% Wald confidence intervals across the three approaches to examine how accounting for within-state correlation affects both the estimated association and its precision.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb63"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">term</span> <span class="op">&lt;-</span> <span class="st">"transmissionWaterborne"</span></span>
+<span></span>
+<span><span class="co"># Regression coefficients</span></span>
+<span><span class="va">beta_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">model_adjusted</span><span class="op">)</span><span class="op">[</span><span class="va">term</span><span class="op">]</span></span>
+<span><span class="va">beta_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/fixed.effects.html" class="external-link">fixef</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span><span class="op">[</span><span class="va">term</span><span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Standard errors</span></span>
+<span><span class="va">se_adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">model_adjusted</span><span class="op">)</span><span class="op">[</span><span class="va">term</span>, <span class="va">term</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">se_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">model_mixed</span><span class="op">)</span><span class="op">[</span><span class="va">term</span>, <span class="va">term</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">se_clustered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">vcov_clustered</span><span class="op">[</span><span class="va">term</span>, <span class="va">term</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compare estimates across the three approaches</span></span>
+<span><span class="va">model_comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Adjusted logistic regression"</span>,</span>
+<span>    <span class="st">"Mixed-effects logistic regression"</span>,</span>
+<span>    <span class="st">"Logistic regression with clustered robust SEs"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="va">beta_adjusted</span>,</span>
+<span>    <span class="va">beta_mixed</span>,</span>
+<span>    <span class="va">beta_adjusted</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="va">se_adjusted</span>,</span>
+<span>    <span class="va">se_mixed</span>,</span>
+<span>    <span class="va">se_clustered</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="st">"transmissionWaterborne"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">outbreaks_study</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">outbreaks_sensitivity</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f–%.3f"</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Analysis</span>, <span class="va">N</span>, <span class="va">estimate</span>, <span class="va">CI</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>    caption <span class="op">=</span> <span class="st">"Comparison of primary and sensitivity analyses"</span>,</span>
-<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Analysis"</span>, <span class="st">"Outbreaks (n)"</span>, <span class="st">"OR"</span>, <span class="st">"95% CI"</span><span class="op">)</span>,</span>
-<span>    format.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>big.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span>,</span>
+<span>    OR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">Beta</span><span class="op">)</span>,</span>
+<span>    Lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">Beta</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span> <span class="op">*</span> <span class="va">SE</span><span class="op">)</span>,</span>
+<span>    Upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">Beta</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span> <span class="op">*</span> <span class="va">SE</span><span class="op">)</span>,</span>
+<span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f–%.2f"</span>, <span class="va">Lower</span>, <span class="va">Upper</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_comparison</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Model</span>, <span class="va">SE</span>, <span class="va">OR</span>, <span class="va">CI</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Comparison of adjusted associations across three modeling approaches"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Model"</span>, <span class="st">"SE (log OR)"</span>, <span class="st">"OR"</span>, <span class="st">"95% CI"</span><span class="op">)</span>,</span>
 <span>    digits <span class="op">=</span> <span class="fl">3</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output-display">
 <table class="table caption-top">
-<caption>Comparison of primary and sensitivity analyses</caption>
+<caption>Comparison of adjusted associations across three modeling approaches</caption>
+<colgroup>
+<col style="width: 62%">
+<col style="width: 16%">
+<col style="width: 8%">
+<col style="width: 13%">
+</colgroup>
 <thead><tr class="header">
-<th style="text-align: left;">Analysis</th>
-<th style="text-align: right;">Outbreaks (n)</th>
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">SE (log OR)</th>
 <th style="text-align: right;">OR</th>
 <th style="text-align: left;">95% CI</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Primary analysis</td>
-<td style="text-align: right;">10,018</td>
+<td style="text-align: left;">Adjusted logistic regression</td>
+<td style="text-align: right;">0.066</td>
 <td style="text-align: right;">2.904</td>
-<td style="text-align: left;">2.551–3.307</td>
+<td style="text-align: left;">2.55–3.31</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Sensitivity analysis</td>
-<td style="text-align: right;">9,948</td>
-<td style="text-align: right;">2.894</td>
-<td style="text-align: left;">2.542–3.295</td>
+<td style="text-align: left;">Mixed-effects logistic regression</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">2.942</td>
+<td style="text-align: left;">2.58–3.36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Logistic regression with clustered robust SEs</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">2.904</td>
+<td style="text-align: left;">2.23–3.79</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>After excluding 70 potentially duplicated records, the adjusted odds ratio <strong>decreases slightly from 2.904 to 2.894</strong>, with nearly identical 95% confidence intervals. This suggests that the inclusion of potential duplicate records has minimal impact on the estimated association between transmission mode and summer onset. The primary findings are therefore robust to the handling of potential duplicates.</p>
-</section><section class="level2"><h2 id="findings-and-limitations">6. Findings and Limitations<a class="anchor" aria-label="anchor" href="#findings-and-limitations"></a>
+<p>After accounting for within-state correlation using the <strong>mixed-effects model</strong>, the odds of summer onset are <strong>2.94 times as high</strong> among waterborne outbreaks as among foodborne outbreaks within the same state and onset year (95% CI: 2.58–3.36). Both the estimated odds ratio and confidence interval are similar to those from the original adjusted logistic regression model.</p>
+<p>In contrast, logistic regression <strong>with state-clustered robust standard errors</strong> produces the same adjusted odds ratio (<strong>OR = 2.90</strong>), but the standard error is approximately twice as large, resulting in a wider 95% confidence interval (2.23–3.79). This suggests that the original logistic regression model may underestimate the uncertainty of the estimated association.</p>
+<p>Overall, accounting for potential within-state correlation has little impact on the estimated odds ratio but may affect its precision. All three approaches show a statistically significant positive association between waterborne transmission and summer onset, suggesting that the main finding is robust to different approaches for accounting for within-state correlation.</p>
+</section></section><section class="level3"><h3 id="exploring-effect-modification">4.4 Exploring Effect Modification<a class="anchor" aria-label="anchor" href="#exploring-effect-modification"></a>
+</h3>
+<p>The previous regression models assume that the association between transmission mode and summer onset is the same across all Census regions and onset years. However, the descriptive analysis suggests that the magnitude of this association may vary geographically and over time.</p>
+<p>To investigate this possibility, I fit two separate logistic regression models that include interaction terms between:</p>
+<ul>
+<li>Transmission mode and Census region.</li>
+<li>Transmission mode and onset year.</li>
+</ul>
+<p>Both models retain the other covariate for adjustment. Based on the findings in Section 4.3, I use state-clustered robust standard errors to account for potential correlation among outbreaks within the same state.</p>
+<section class="level4"><h4 id="interaction-models">4.4.1 Interaction Models<a class="anchor" aria-label="anchor" href="#interaction-models"></a>
+</h4>
+<p>I define a reusable function to fit the interaction models, conduct a joint Wald test of the interaction terms, and estimate stratum-specific odds ratios and their corresponding 95% confidence intervals.</p>
+<p>I first create a separate dataset in which onset year is explicitly treated as a categorical variable.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb64"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">outbreaks_interaction</span> <span class="op">&lt;-</span> <span class="va">outbreaks_study</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb65"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_interaction</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">modifier</span><span class="op">)</span> <span class="op">{</span></span>
+<span></span>
+<span>  <span class="co"># Construct the model formula</span></span>
+<span>  <span class="va">model_formula</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">as.formula</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>      <span class="st">"summer ~ transmission + region + year + transmission:"</span>,</span>
+<span>      <span class="va">modifier</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Fit logistic regression</span></span>
+<span>  <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span></span>
+<span>    <span class="va">model_formula</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">data</span>,</span>
+<span>    family <span class="op">=</span> <span class="va">binomial</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Calculate state-clustered covariance matrix</span></span>
+<span>  <span class="va">clustered_vcov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://sandwich.R-Forge.R-project.org/reference/vcovCL.html" class="external-link">vcovCL</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    cluster <span class="op">=</span> <span class="op">~</span> <span class="va">state</span>,</span>
+<span>    type <span class="op">=</span> <span class="st">"HC1"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Joint Wald test of interaction terms</span></span>
+<span>  <span class="va">interaction_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/joint_tests.html" class="external-link">joint_tests</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    vcov. <span class="op">=</span> <span class="va">clustered_vcov</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">":"</span>, <span class="va">`model term`</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Estimate transmission-specific log odds within each stratum</span></span>
+<span>  <span class="va">emm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    specs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">as.formula</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"~ transmission |"</span>, <span class="va">modifier</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    vcov. <span class="op">=</span> <span class="va">clustered_vcov</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Compare waterborne with foodborne outbreaks</span></span>
+<span>  <span class="va">stratum_or</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/contrast.html" class="external-link">contrast</a></span><span class="op">(</span></span>
+<span>    <span class="va">emm</span>,</span>
+<span>    method <span class="op">=</span> <span class="st">"revpairwise"</span>,</span>
+<span>    adjust <span class="op">=</span> <span class="st">"none"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span></span>
+<span>      infer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>      type <span class="op">=</span> <span class="st">"response"</span></span>
+<span>    <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
+<span>      Level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">.data</span><span class="op">[[</span><span class="va">modifier</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      OR <span class="op">=</span> <span class="va">odds.ratio</span>,</span>
+<span>      Lower <span class="op">=</span> <span class="va">asymp.LCL</span>,</span>
+<span>      Upper <span class="op">=</span> <span class="va">asymp.UCL</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    model <span class="op">=</span> <span class="va">model</span>,</span>
+<span>    test <span class="op">=</span> <span class="va">interaction_test</span>,</span>
+<span>    results <span class="op">=</span> <span class="va">stratum_or</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details>
+</div>
+<p>I apply the function separately to Census region and onset year.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb66"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">interaction_region</span> <span class="op">&lt;-</span> <span class="fu">fit_interaction</span><span class="op">(</span></span>
+<span>  <span class="va">outbreaks_interaction</span>,</span>
+<span>  modifier <span class="op">=</span> <span class="st">"region"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">interaction_year</span> <span class="op">&lt;-</span> <span class="fu">fit_interaction</span><span class="op">(</span></span>
+<span>  <span class="va">outbreaks_interaction</span>,</span>
+<span>  modifier <span class="op">=</span> <span class="st">"year"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</details>
+</div>
+<p>The first model allows the association between transmission mode and summer onset to vary across Census regions, while the second allows the association to vary across onset years.</p>
+</section><section class="level4"><h4 id="testing-for-effect-modification">4.4.2 Testing for Effect Modification<a class="anchor" aria-label="anchor" href="#testing-for-effect-modification"></a>
+</h4>
+<p>I use joint Wald tests to evaluate whether the association between transmission mode and summer onset varies across Census regions or onset years.</p>
+<p>For each interaction model, the hypotheses are:</p>
+<ul>
+<li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>: The odds ratio comparing waterborne with foodborne outbreaks is the same across all levels of the effect modifier.</li>
+<li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>A</mi></msub><annotation encoding="application/x-tex">H_A</annotation></semantics></math>: The odds ratio differs across at least two levels of the effect modifier.</li>
+</ul>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb67"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="va">interaction_region</span><span class="op">$</span><span class="va">test</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Modifier <span class="op">=</span> <span class="st">"Census region"</span><span class="op">)</span>,</span>
+<span></span>
+<span>  <span class="va">interaction_year</span><span class="op">$</span><span class="va">test</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Modifier <span class="op">=</span> <span class="st">"Onset year"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Modifier</span>, <span class="va">df1</span>, <span class="va">F.ratio</span>, <span class="va">p.value</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    p.value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.pval.html" class="external-link">format.pval</a></span><span class="op">(</span><span class="va">p.value</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Joint Wald tests for effect modification"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Effect modifier"</span>,</span>
+<span>      <span class="st">"Degrees of freedom"</span>,</span>
+<span>      <span class="st">"Wald F statistic"</span>,</span>
+<span>      <span class="st">"P-value"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">3</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Joint Wald tests for effect modification</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Effect modifier</th>
+<th style="text-align: right;">Degrees of freedom</th>
+<th style="text-align: right;">Wald F statistic</th>
+<th style="text-align: left;">P-value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Census region</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5.316</td>
+<td style="text-align: left;">0.00116</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.430</td>
+<td style="text-align: left;">0.15984</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The joint Wald test identifies a statistically significant interaction between transmission mode and <strong>Census region</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.00116</mn></mrow><annotation encoding="application/x-tex">p = 0.00116</annotation></semantics></math>), indicating that the magnitude of the association between transmission mode and summer onset varies across regions.</p>
+<p>In contrast, the interaction between transmission mode and onset year is not statistically significant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.15984</mn></mrow><annotation encoding="application/x-tex">p = 0.15984</annotation></semantics></math>), suggesting insufficient evidence that the association varies across years.</p>
+<p>These findings suggest that the common odds ratio assumption may not be appropriate across Census regions.</p>
+</section><section class="level4"><h4 id="region-specific-and-year-specific-odds-ratios">4.4.3 Region-Specific and Year-Specific Odds Ratios<a class="anchor" aria-label="anchor" href="#region-specific-and-year-specific-odds-ratios"></a>
+</h4>
+<p>To better understand the geographic and temporal patterns in the association, I examine the adjusted odds ratios comparing waterborne with foodborne outbreaks within each Census region and onset year.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb68"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">interaction_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="va">interaction_region</span><span class="op">$</span><span class="va">results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Modifier <span class="op">=</span> <span class="st">"Census region"</span><span class="op">)</span>,</span>
+<span></span>
+<span>  <span class="va">interaction_year</span><span class="op">$</span><span class="va">results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Modifier <span class="op">=</span> <span class="st">"Onset year"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">interaction_results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f–%.2f"</span>, <span class="va">Lower</span>, <span class="va">Upper</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Modifier</span>, <span class="va">Level</span>, <span class="va">OR</span>, <span class="va">CI</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Adjusted odds ratios for summer onset by Census region and onset year"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Effect modifier"</span>,</span>
+<span>      <span class="st">"Stratum"</span>,</span>
+<span>      <span class="st">"OR"</span>,</span>
+<span>      <span class="st">"95% CI"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Adjusted odds ratios for summer onset by Census region and onset year</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Effect modifier</th>
+<th style="text-align: left;">Stratum</th>
+<th style="text-align: right;">OR</th>
+<th style="text-align: left;">95% CI</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Census region</td>
+<td style="text-align: left;">Northeast</td>
+<td style="text-align: right;">1.81</td>
+<td style="text-align: left;">1.42–2.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Census region</td>
+<td style="text-align: left;">Midwest</td>
+<td style="text-align: right;">4.02</td>
+<td style="text-align: left;">2.77–5.82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Census region</td>
+<td style="text-align: left;">South</td>
+<td style="text-align: right;">2.32</td>
+<td style="text-align: left;">1.61–3.35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Census region</td>
+<td style="text-align: left;">West</td>
+<td style="text-align: right;">3.43</td>
+<td style="text-align: left;">2.31–5.10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2009</td>
+<td style="text-align: right;">2.52</td>
+<td style="text-align: left;">1.15–5.49</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2010</td>
+<td style="text-align: right;">4.39</td>
+<td style="text-align: left;">2.74–7.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2011</td>
+<td style="text-align: right;">3.92</td>
+<td style="text-align: left;">2.33–6.58</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2012</td>
+<td style="text-align: right;">4.96</td>
+<td style="text-align: left;">2.74–8.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2013</td>
+<td style="text-align: right;">3.33</td>
+<td style="text-align: left;">2.08–5.34</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2014</td>
+<td style="text-align: right;">3.17</td>
+<td style="text-align: left;">2.17–4.63</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2015</td>
+<td style="text-align: right;">2.97</td>
+<td style="text-align: left;">1.68–5.27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2016</td>
+<td style="text-align: right;">3.72</td>
+<td style="text-align: left;">2.15–6.43</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2017</td>
+<td style="text-align: right;">1.81</td>
+<td style="text-align: left;">1.21–2.69</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2018</td>
+<td style="text-align: right;">2.02</td>
+<td style="text-align: left;">1.18–3.45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Onset year</td>
+<td style="text-align: left;">2019</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: left;">1.22–3.86</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>I visualize the stratum-specific odds ratios and their 95% confidence intervals using forest plots. The gray dashed line represents an odds ratio of 1, indicating no association, while the red dotted line represents the common adjusted odds ratio of 2.90 from the original adjusted logistic regression model.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb69"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">interaction_results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    Level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>      <span class="va">Level</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">Level</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">OR</span>, y <span class="op">=</span> <span class="va">Level</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span></span>
+<span>    xintercept <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"gray50"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span></span>
+<span>    xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">model_adjusted</span><span class="op">)</span><span class="op">[</span><span class="st">"transmissionWaterborne"</span><span class="op">]</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dotted"</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"#B22222"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_errorbar</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">Lower</span>, xmax <span class="op">=</span> <span class="va">Upper</span><span class="op">)</span>,</span>
+<span>    orientation <span class="op">=</span> <span class="st">"y"</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.15</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"#4C78A8"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span></span>
+<span>    color <span class="op">=</span> <span class="st">"#4C78A8"</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">2.5</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span></span>
+<span>    <span class="op">~</span> <span class="va">Modifier</span>,</span>
+<span>    scales <span class="op">=</span> <span class="st">"free_y"</span>,</span>
+<span>    ncol <span class="op">=</span> <span class="fl">1</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Association between transmission mode and summer onset"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"Blue: stratum-specific estimates; Red: common adjusted odds ratio"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Adjusted odds ratio (log scale)"</span>,</span>
+<span>    y <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<div>
+<figure><p><img src="vignette1_files/figure-html/unnamed-chunk-38-1.png" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>As shown in the forest plots, <strong>all region-specific and year-specific odds ratios are above 1, with their corresponding 95% confidence intervals excluding 1</strong>. This indicates a consistently positive association between waterborne transmission and summer onset across regions and years.</p>
+<p>However, the magnitude of the association varies geographically. The largest estimated odds ratio is observed in the <strong>Midwest (OR = 4.02, 95% CI: 2.77–5.82)</strong>, followed by the West (OR = 3.43), South (OR = 2.32), and Northeast (OR = 1.81). Compared with the common adjusted odds ratio of 2.90, the estimated associations are stronger in the Midwest and West, and weaker in the Northeast and South. These findings are consistent with the statistically significant interaction between transmission mode and Census region.</p>
+<p>The year-specific odds ratios also show some variation, ranging from 1.81 in 2017 to 4.96 in 2012. Although the estimated odds ratios appear to be lower in more recent years, the year-specific estimates generally have wider and overlapping confidence intervals. The joint Wald test does not provide sufficient evidence that the association varies across onset years.</p>
+<p>Overall, <strong>the direction of the association is consistent across all regions and years, but its magnitude differs geographically</strong>. A single common odds ratio may therefore mask important regional differences in seasonal patterns.</p>
+<p>Based on these findings, I retain the interaction between transmission mode and Census region, while continuing to adjust for onset year, when calculating standardized probabilities in the following section.</p>
+</section></section><section class="level3"><h3 id="standardized-probabilities">4.5 Standardized Probabilities<a class="anchor" aria-label="anchor" href="#standardized-probabilities"></a>
+</h3>
+<p>Although odds ratios quantify the strength of the association between transmission mode and summer onset, they are not always easy to interpret in terms of absolute differences in probability.</p>
+<p>To facilitate interpretation, I calculate standardized probabilities of summer onset for foodborne and waterborne outbreaks. Based on the findings in Section 4.4, I use the <strong>logistic regression model that includes an interaction between transmission mode and Census region, while adjusting for onset year</strong>.</p>
+<p>I calculate both overall and region-specific standardized probabilities to examine the magnitude of the association on the probability scale.</p>
+<section class="level4"><h4 id="overall-standardized-probabilities">4.5.1 Overall Standardized Probabilities<a class="anchor" aria-label="anchor" href="#overall-standardized-probabilities"></a>
+</h4>
+<p>I define a reusable function to calculate standardized probabilities of summer onset for both transmission groups, and their absolute difference by averaging predicted probabilities over the same distribution of covariates.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb70"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">standardize_probabilities</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
+<span></span>
+<span>  <span class="co"># Predicted probabilities for foodborne outbreaks</span></span>
+<span>  <span class="va">prob_food</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    newdata <span class="op">=</span> <span class="va">data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>transmission <span class="op">=</span> <span class="st">"Foodborne"</span><span class="op">)</span>,</span>
+<span>    type <span class="op">=</span> <span class="st">"response"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Predicted probabilities for waterborne outbreaks</span></span>
+<span>  <span class="va">prob_water</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    newdata <span class="op">=</span> <span class="va">data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>transmission <span class="op">=</span> <span class="st">"Waterborne"</span><span class="op">)</span>,</span>
+<span>    type <span class="op">=</span> <span class="st">"response"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Calculate standardized probabilities and absolute difference</span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>    Foodborne <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_food</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>,</span>
+<span>    Waterborne <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_water</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>,</span>
+<span>    Difference <span class="op">=</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_water</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_food</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details>
+</div>
+<p>I first calculate the overall standardized probabilities using the distribution of Census region and onset year in the entire study population.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb71"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">overall_probs</span> <span class="op">&lt;-</span> <span class="fu">standardize_probabilities</span><span class="op">(</span></span>
+<span>  model <span class="op">=</span> <span class="va">interaction_region</span><span class="op">$</span><span class="va">model</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">outbreaks_interaction</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">overall_probs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Overall standardized probabilities of summer onset"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Foodborne (%)"</span>,</span>
+<span>      <span class="st">"Waterborne (%)"</span>,</span>
+<span>      <span class="st">"Difference (percentage points)"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Overall standardized probabilities of summer onset</caption>
+<thead><tr class="header">
+<th style="text-align: right;">Foodborne (%)</th>
+<th style="text-align: right;">Waterborne (%)</th>
+<th style="text-align: right;">Difference (percentage points)</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: right;">25.61</td>
+<td style="text-align: right;">50.63</td>
+<td style="text-align: right;">25.03</td>
+</tr></tbody>
+</table>
+</div>
+</div>
+<p>After standardizing to the same distribution of Census region and onset year, the estimated probability of summer onset is <strong>25.61% for foodborne outbreaks</strong> and <strong>50.63% for waterborne outbreaks</strong>, corresponding to an absolute difference of <strong>25.03 percentage points</strong>.</p>
+<p>These estimates are similar to the observed proportions (25.64% and 49.49%, respectively), suggesting that the overall seasonal difference between the two transmission groups remains consistent after accounting for geographic and temporal differences and regional effect modification.</p>
+</section><section class="level4"><h4 id="region-specific-standardized-probabilities">4.5.2 Region-Specific Standardized Probabilities<a class="anchor" aria-label="anchor" href="#region-specific-standardized-probabilities"></a>
+</h4>
+<p>Given the statistically significant interaction between transmission mode and Census region, I also calculate standardized probabilities separately for each region.</p>
+<p>To make the regional estimates more comparable, I standardize all four Census regions to the same distribution of onset years in the entire study population.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb72"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">region_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">outbreaks_interaction</span><span class="op">$</span><span class="va">region</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">regional_probs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">region_levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
+<span></span>
+<span>  <span class="co"># Set Census region while retaining the distribution of onset years</span></span>
+<span>  <span class="va">region_data</span> <span class="op">&lt;-</span> <span class="va">outbreaks_interaction</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>      region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">r</span>, levels <span class="op">=</span> <span class="va">region_levels</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Calculate standardized probabilities within the region</span></span>
+<span>  <span class="fu">standardize_probabilities</span><span class="op">(</span></span>
+<span>    model <span class="op">=</span> <span class="va">interaction_region</span><span class="op">$</span><span class="va">model</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">region_data</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Region <span class="op">=</span> <span class="va">r</span><span class="op">)</span></span>
+<span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Region</span>, <span class="va">Foodborne</span>, <span class="va">Waterborne</span>, <span class="va">Difference</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">regional_probs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Region-specific standardized probabilities of summer onset"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Census region"</span>,</span>
+<span>      <span class="st">"Foodborne (%)"</span>,</span>
+<span>      <span class="st">"Waterborne (%)"</span>,</span>
+<span>      <span class="st">"Difference (percentage points)"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Region-specific standardized probabilities of summer onset</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 41%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Census region</th>
+<th style="text-align: right;">Foodborne (%)</th>
+<th style="text-align: right;">Waterborne (%)</th>
+<th style="text-align: right;">Difference (percentage points)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Northeast</td>
+<td style="text-align: right;">26.97</td>
+<td style="text-align: right;">39.98</td>
+<td style="text-align: right;">13.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Midwest</td>
+<td style="text-align: right;">23.50</td>
+<td style="text-align: right;">55.16</td>
+<td style="text-align: right;">31.66</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">South</td>
+<td style="text-align: right;">26.10</td>
+<td style="text-align: right;">45.03</td>
+<td style="text-align: right;">18.93</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West</td>
+<td style="text-align: right;">26.95</td>
+<td style="text-align: right;">55.79</td>
+<td style="text-align: right;">28.84</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>To visualize the regional differences, I compare the standardized probabilities of summer onset between foodborne and waterborne outbreaks across the four Census regions.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb73"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">regional_probs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Region</span>, <span class="va">Foodborne</span>, <span class="va">Waterborne</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Foodborne</span>, <span class="va">Waterborne</span><span class="op">)</span>,</span>
+<span>    names_to <span class="op">=</span> <span class="st">"Transmission"</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"Probability"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    Region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Region</span>, levels <span class="op">=</span> <span class="va">region_levels</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span></span>
+<span>      x <span class="op">=</span> <span class="va">Region</span>,</span>
+<span>      y <span class="op">=</span> <span class="va">Probability</span>,</span>
+<span>      fill <span class="op">=</span> <span class="va">Transmission</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span></span>
+<span>    position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.7</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.1f%%"</span>, <span class="va">Probability</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
+<span>    vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">3.5</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span></span>
+<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Foodborne"</span> <span class="op">=</span> <span class="st">"#4C78A8"</span>,</span>
+<span>      <span class="st">"Waterborne"</span> <span class="op">=</span> <span class="st">"#E07B54"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>    labels <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"%"</span><span class="op">)</span>,</span>
+<span>    expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html" class="external-link">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.12</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Standardized probabilities of summer onset by Census region"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Census region"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Standardized probability of summer onset"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"Transmission mode"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    legend.position <span class="op">=</span> <span class="st">"bottom"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<div>
+<figure><p><img src="vignette1_files/figure-html/unnamed-chunk-42-1.png" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The standardized probabilities of summer onset for foodborne outbreaks are relatively consistent across Census regions, ranging from 23.50% to 26.97%. In contrast, the probabilities for waterborne outbreaks vary more substantially, ranging from 39.98% in the Northeast to 55.79% in the West.</p>
+<p>The absolute difference between the two transmission groups is largest in the Midwest (31.66 percentage points), followed by the West (28.84), South (18.93), and Northeast (13.01). These findings suggest that <strong>the geographic variation in the association is largely driven by differences in the seasonal patterns of waterborne outbreaks</strong>.</p>
+<p>This pattern further supports the presence of regional effect modification identified in Section 4.4.</p>
+</section></section></section><section class="level2"><h2 id="sensitivity-analysis">5. Sensitivity Analysis<a class="anchor" aria-label="anchor" href="#sensitivity-analysis"></a>
+</h2>
+<p>As described in Sections 2.1 and 2.6, I retain all eligible records in the primary analysis because identical recorded characteristics do not necessarily indicate duplicate outbreaks.</p>
+<p>To assess the robustness of the findings, I repeat the analysis after excluding 70 potentially duplicated foodborne outbreak records, resulting in a sensitivity analysis dataset of 9,948 outbreaks.</p>
+<p>I examine whether excluding these records affects the evidence of regional effect modification, the region-specific odds ratios, and the standardized probabilities of summer onset.</p>
+<section class="level3"><h3 id="regional-effect-modification">5.1 Regional Effect Modification<a class="anchor" aria-label="anchor" href="#regional-effect-modification"></a>
+</h3>
+<p>I apply the same regional interaction model and state-clustered robust standard errors used in Section 4.4 to the sensitivity analysis dataset.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb74"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">outbreaks_sensitivity_interaction</span> <span class="op">&lt;-</span> <span class="va">outbreaks_sensitivity</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sensitivity_region</span> <span class="op">&lt;-</span> <span class="fu">fit_interaction</span><span class="op">(</span></span>
+<span>  <span class="va">outbreaks_sensitivity_interaction</span>,</span>
+<span>  modifier <span class="op">=</span> <span class="st">"region"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</details>
+</div>
+<p>I first compare the joint Wald tests for the interaction between transmission mode and Census region.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb75"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="va">interaction_region</span><span class="op">$</span><span class="va">test</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Primary analysis"</span><span class="op">)</span>,</span>
+<span></span>
+<span>  <span class="va">sensitivity_region</span><span class="op">$</span><span class="va">test</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Sensitivity analysis"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Analysis</span>, <span class="va">df1</span>, <span class="va">F.ratio</span>, <span class="va">p.value</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    p.value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.pval.html" class="external-link">format.pval</a></span><span class="op">(</span><span class="va">p.value</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Comparison of joint Wald tests for regional effect modification"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Analysis"</span>,</span>
+<span>      <span class="st">"Degrees of freedom"</span>,</span>
+<span>      <span class="st">"Wald F statistic"</span>,</span>
+<span>      <span class="st">"P-value"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">3</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Comparison of joint Wald tests for regional effect modification</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: right;">Degrees of freedom</th>
+<th style="text-align: right;">Wald F statistic</th>
+<th style="text-align: left;">P-value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Primary analysis</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5.316</td>
+<td style="text-align: left;">0.00116</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sensitivity analysis</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5.272</td>
+<td style="text-align: left;">0.00124</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>After excluding 70 potentially duplicated records, the interaction between transmission mode and Census region remains statistically significant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.00124</mn></mrow><annotation encoding="application/x-tex">p = 0.00124</annotation></semantics></math>), with a result very similar to that of the primary analysis (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.00116</mn></mrow><annotation encoding="application/x-tex">p = 0.00116</annotation></semantics></math>). This suggests that the evidence of regional effect modification is robust to the handling of potential duplicate records.</p>
+<p>I then compare the region-specific odds ratios and their corresponding 95% confidence intervals between the primary and sensitivity analyses.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb76"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">interaction_region</span><span class="op">$</span><span class="va">results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
+<span>    Region <span class="op">=</span> <span class="va">Level</span>,</span>
+<span>    Primary_OR <span class="op">=</span> <span class="va">OR</span>,</span>
+<span>    Primary_CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f–%.2f"</span>, <span class="va">Lower</span>, <span class="va">Upper</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="va">sensitivity_region</span><span class="op">$</span><span class="va">results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
+<span>        Region <span class="op">=</span> <span class="va">Level</span>,</span>
+<span>        Sensitivity_OR <span class="op">=</span> <span class="va">OR</span>,</span>
+<span>        Sensitivity_CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f–%.2f"</span>, <span class="va">Lower</span>, <span class="va">Upper</span><span class="op">)</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"Region"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Comparison of region-specific odds ratios between primary and sensitivity analyses"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Census region"</span>,</span>
+<span>      <span class="st">"Primary OR"</span>,</span>
+<span>      <span class="st">"95% CI"</span>,</span>
+<span>      <span class="st">"Sensitivity OR"</span>,</span>
+<span>      <span class="st">"95% CI"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Comparison of region-specific odds ratios between primary and sensitivity analyses</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Census region</th>
+<th style="text-align: right;">Primary OR</th>
+<th style="text-align: left;">95% CI</th>
+<th style="text-align: right;">Sensitivity OR</th>
+<th style="text-align: left;">95% CI</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Northeast</td>
+<td style="text-align: right;">1.81</td>
+<td style="text-align: left;">1.42–2.30</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: left;">1.42–2.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Midwest</td>
+<td style="text-align: right;">4.02</td>
+<td style="text-align: left;">2.77–5.82</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: left;">2.76–5.77</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">South</td>
+<td style="text-align: right;">2.32</td>
+<td style="text-align: left;">1.61–3.35</td>
+<td style="text-align: right;">2.32</td>
+<td style="text-align: left;">1.61–3.35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West</td>
+<td style="text-align: right;">3.43</td>
+<td style="text-align: left;">2.31–5.10</td>
+<td style="text-align: right;">3.41</td>
+<td style="text-align: left;">2.30–5.06</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The region-specific odds ratios and their 95% confidence intervals remain nearly identical after excluding potential duplicate records. The estimated association remains strongest in the Midwest and weakest in the Northeast, with all four confidence intervals excluding 1. These findings suggest that the observed geographic differences are not driven by the inclusion of potentially duplicated records.</p>
+</section><section class="level3"><h3 id="standardized-probabilities-1">5.2 Standardized Probabilities<a class="anchor" aria-label="anchor" href="#standardized-probabilities-1"></a>
+</h3>
+<p>I repeat the standardized probability analysis using the regional interaction model fitted to the sensitivity analysis dataset.</p>
+<p>To ensure comparability, I use the same distributions of Census region and onset year for standardization as in the primary analysis.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb77"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">overall_probs_sensitivity</span> <span class="op">&lt;-</span> <span class="fu">standardize_probabilities</span><span class="op">(</span></span>
+<span>  model <span class="op">=</span> <span class="va">sensitivity_region</span><span class="op">$</span><span class="va">model</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">outbreaks_interaction</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb78"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="va">overall_probs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Primary analysis"</span><span class="op">)</span>,</span>
+<span></span>
+<span>  <span class="va">overall_probs_sensitivity</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Analysis <span class="op">=</span> <span class="st">"Sensitivity analysis"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Analysis</span>, <span class="va">Foodborne</span>, <span class="va">Waterborne</span>, <span class="va">Difference</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Comparison of overall standardized probabilities"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Analysis"</span>,</span>
+<span>      <span class="st">"Foodborne (%)"</span>,</span>
+<span>      <span class="st">"Waterborne (%)"</span>,</span>
+<span>      <span class="st">"Difference (percentage points)"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Comparison of overall standardized probabilities</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 17%">
+<col style="width: 18%">
+<col style="width: 38%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: right;">Foodborne (%)</th>
+<th style="text-align: right;">Waterborne (%)</th>
+<th style="text-align: right;">Difference (percentage points)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Primary analysis</td>
+<td style="text-align: right;">25.61</td>
+<td style="text-align: right;">50.63</td>
+<td style="text-align: right;">25.03</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sensitivity analysis</td>
+<td style="text-align: right;">25.67</td>
+<td style="text-align: right;">50.63</td>
+<td style="text-align: right;">24.95</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>After excluding potential duplicate records, the overall standardized probabilities remain nearly unchanged. The absolute difference between waterborne and foodborne outbreaks <strong>decreases slightly from 25.03 to 24.95 percentage points</strong>, indicating that the handling of potential duplicates has minimal impact on the overall estimated difference in summer onset probability.</p>
+<p>I further examine whether excluding potential duplicate records affects the region-specific differences in standardized probabilities.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb79"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">regional_probs_sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">region_levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
+<span></span>
+<span>  <span class="va">region_data</span> <span class="op">&lt;-</span> <span class="va">outbreaks_interaction</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>      region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">r</span>, levels <span class="op">=</span> <span class="va">region_levels</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu">standardize_probabilities</span><span class="op">(</span></span>
+<span>    model <span class="op">=</span> <span class="va">sensitivity_region</span><span class="op">$</span><span class="va">model</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">region_data</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Region <span class="op">=</span> <span class="va">r</span><span class="op">)</span></span>
+<span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Region</span>, <span class="va">Foodborne</span>, <span class="va">Waterborne</span>, <span class="va">Difference</span><span class="op">)</span></span></code></pre></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb80"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">regional_probs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
+<span>    <span class="va">Region</span>,</span>
+<span>    Primary <span class="op">=</span> <span class="va">Difference</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="va">regional_probs_sensitivity</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
+<span>        <span class="va">Region</span>,</span>
+<span>        Sensitivity <span class="op">=</span> <span class="va">Difference</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"Region"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    Change <span class="op">=</span> <span class="va">Sensitivity</span> <span class="op">-</span> <span class="va">Primary</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Comparison of region-specific standardized probability differences"</span>,</span>
+<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Census region"</span>,</span>
+<span>      <span class="st">"Primary difference (pp)"</span>,</span>
+<span>      <span class="st">"Sensitivity difference (pp)"</span>,</span>
+<span>      <span class="st">"Change (pp)"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<table class="table caption-top">
+<caption>Comparison of region-specific standardized probability differences</caption>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 30%">
+<col style="width: 35%">
+<col style="width: 15%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Census region</th>
+<th style="text-align: right;">Primary difference (pp)</th>
+<th style="text-align: right;">Sensitivity difference (pp)</th>
+<th style="text-align: right;">Change (pp)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Northeast</td>
+<td style="text-align: right;">13.01</td>
+<td style="text-align: right;">12.99</td>
+<td style="text-align: right;">-0.02</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Midwest</td>
+<td style="text-align: right;">31.66</td>
+<td style="text-align: right;">31.56</td>
+<td style="text-align: right;">-0.10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">South</td>
+<td style="text-align: right;">18.93</td>
+<td style="text-align: right;">18.91</td>
+<td style="text-align: right;">-0.02</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West</td>
+<td style="text-align: right;">28.84</td>
+<td style="text-align: right;">28.72</td>
+<td style="text-align: right;">-0.12</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The region-specific standardized probability differences also remain consistent after excluding duplicates, with absolute changes of no more than 0.12 percentage points. The Midwest continues to have the largest difference between transmission groups, while the Northeast has the smallest.</p>
+<p>Overall, the sensitivity analysis produces results nearly identical to those of the primary analysis across all examined measures. This suggests that <strong>both the overall association between transmission mode and summer onset and the observed regional differences are robust to the handling of potential duplicate records</strong>.</p>
+</section></section><section class="level2"><h2 id="findings-and-limitations">6. Findings and Limitations<a class="anchor" aria-label="anchor" href="#findings-and-limitations"></a>
 </h2>
 <section class="level3"><h3 id="key-findings">6.1 Key Findings<a class="anchor" aria-label="anchor" href="#key-findings"></a>
 </h3>
-<p>Based on the analysis of 10,018 foodborne and waterborne outbreak records with onset between 2009 and 2019, I find that <strong>waterborne outbreaks are more likely than foodborne outbreaks to begin during the summer months</strong>.</p>
-<p>Waterborne outbreaks exhibit a distinct seasonal pattern, with a peak in July, while foodborne outbreaks are more evenly distributed throughout the year. Although the magnitude of the seasonal difference varies geographically and over time, <strong>a higher proportion of summer onset among waterborne outbreaks is consistently observed across all four Census regions and all 11 years of the study period</strong>.</p>
-<p>After adjusting for Census region and outbreak onset year, the odds of summer onset are approximately <strong>2.9 times</strong> as high among waterborne outbreaks as among foodborne outbreaks (<strong>95% CI: 2.55–3.31</strong>). The standardized probabilities further demonstrate a substantial difference of <strong>24.3 percentage points</strong> between the two transmission groups. The sensitivity analysis also shows that the handling of potential duplicates has minimal impact on the estimated association.</p>
-<p>From a public health perspective, these findings suggest that outbreak surveillance and prevention efforts may benefit from considering transmission-specific seasonal patterns. In particular, greater attention to waterborne outbreak prevention before and during the summer months may be warranted, while foodborne outbreak prevention remains important throughout the year.</p>
+<p>Based on the analysis of 10,018 foodborne and waterborne outbreak records with onset between 2009 and 2019, I find that <strong>waterborne outbreaks are more likely to begin during the summer months than foodborne outbreaks</strong>.</p>
+<p>The main findings are summarized below:</p>
+<ul>
+<li><p><strong>Overall seasonal patterns:</strong> Approximately 49.49% of waterborne outbreaks begin during summer, compared with 25.64% of foodborne outbreaks. Waterborne outbreaks exhibit a distinct seasonal peak in July, while foodborne outbreaks are more evenly distributed throughout the year.</p></li>
+<li><p><strong>Association after accounting for within-state correlation:</strong> After adjusting for Census region and onset year, the odds of summer onset are 2.90 times as high among waterborne outbreaks as among foodborne outbreaks. The mixed-effects model suggests relatively weak within-state correlation (ICC = 1.12%), while the use of state-clustered robust standard errors produces a wider confidence interval (95% CI: 2.23–3.79). Overall, the association remains statistically significant across all modeling approaches.</p></li>
+<li><p><strong>Geographic and temporal differences:</strong> There is statistically significant evidence of effect modification by Census region (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.00116</mn></mrow><annotation encoding="application/x-tex">p = 0.00116</annotation></semantics></math>), with region-specific odds ratios ranging from 1.81 in the Northeast to 4.02 in the Midwest. In contrast, there is insufficient evidence of effect modification by onset year (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.15984</mn></mrow><annotation encoding="application/x-tex">p = 0.15984</annotation></semantics></math>).</p></li>
+<li><p><strong>Standardized probabilities:</strong> After accounting for regional effect modification and onset year, the overall standardized probability of summer onset is 50.63% for waterborne outbreaks and 25.61% for foodborne outbreaks, corresponding to an absolute difference of 25.03 percentage points. This difference varies geographically, ranging from 13.01 percentage points in the Northeast to 31.66 percentage points in the Midwest.</p></li>
+<li><p><strong>Robustness of findings:</strong> Excluding 70 potentially duplicated foodborne outbreak records has minimal impact on the evidence of regional effect modification, region-specific odds ratios, or standardized probabilities.</p></li>
+</ul>
+<p>Public health agencies could prioritize waterborne outbreak surveillance and prevention before and during the summer months, particularly in the Midwest and West, where waterborne outbreaks show stronger summer seasonality. In contrast, foodborne outbreaks are more evenly distributed throughout the year, highlighting the importance of year-round food safety surveillance and prevention.</p>
 </section><section class="level3"><h3 id="limitations">6.2 Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h3>
 <p>Several limitations should be considered when interpreting these findings.</p>
 <p><strong>Reporting bias:</strong> NORS captures reported outbreaks rather than all outbreaks occurring in the United States. Differences in outbreak detection, investigation, and reporting across transmission modes, geographic locations, and seasons may influence the observed seasonal patterns.</p>
-<p><strong>Generalizability:</strong> The analysis is restricted to outbreaks reported within a single U.S. state or the District of Columbia with onset between 2009 and 2019. The findings may not generalize to multistate outbreaks, other jurisdictions, or more recent years.</p>
-<p><strong>Limited covariate adjustment:</strong> Although I account for Census region and outbreak onset year, the analysis does not consider other factors that may help explain seasonal patterns, such as weather conditions, etiologic agents, exposure settings, and human behavior. Additionally, the adjusted logistic regression model assumes a common odds ratio across regions and years, despite the geographic and temporal variation observed in the descriptive analysis.</p>
+<p><strong>Generalizability:</strong> The analysis is restricted to outbreaks reported within a single U.S. state or the District of Columbia with onset between 2009 and 2019. The findings may not generalize to multistate outbreaks, other locations, unreported outbreaks, or more recent years.</p>
+<p><strong>Potential correlation among outbreaks:</strong> Although I account for within-state correlation using mixed-effects logistic regression and state-clustered robust standard errors, these approaches do not necessarily capture all sources of dependence. Outbreaks in different states may share environmental conditions, contamination sources, or other characteristics. Such correlation across states remains unaccounted for.</p>
+<p><strong>Limited covariate adjustment:</strong> Although I account for Census region and outbreak onset year, the analysis does not consider other factors that may influence seasonal patterns, such as temperature, precipitation, etiologic agents, exposure settings, and human behavior. These factors may also help explain the observed geographic differences.</p>
+<p><strong>Effect modification:</strong> Although the analysis identifies evidence of geographic effect modification, Census regions are broad geographic categories that may conceal differences between individual states or local areas. In addition, insufficient evidence of effect modification by onset year does not establish that the association is constant over time. The interaction analyses are exploratory and should be interpreted accordingly.</p>
 <p><strong>Interpretation of the outcome:</strong> This analysis examines the probability of summer onset among reported outbreaks rather than population-level disease incidence. Each outbreak is treated as one observation regardless of the number of associated illnesses. Therefore, the findings describe differences in the timing of reported outbreaks rather than differences in individual disease risk and should not be interpreted as causal effects.</p>
 </section><section class="level3"><h3 id="future-directions">6.3 Future Directions<a class="anchor" aria-label="anchor" href="#future-directions"></a>
 </h3>
-<p>Future analyses could investigate whether seasonal patterns differ by etiologic agent, exposure setting, or type of water exposure. Incorporating environmental information, such as temperature and precipitation, may also help explain the stronger summer seasonality observed among waterborne outbreaks. Extending the study period could provide further insight into whether these seasonal patterns have changed in more recent years.</p>
+<p>Future analyses could investigate whether seasonal patterns differ by etiologic agent, exposure setting, or type of water exposure. Incorporating environmental information, such as temperature and precipitation, may help explain why waterborne outbreaks exhibit stronger summer seasonality in some regions than others.</p>
+<p>More detailed geographic information could also support state-level or spatial analyses to examine local variation and account for potential dependence between neighboring states.</p>
+<p>Finally, extending the study period to include more recent years could provide further insight into whether transmission-specific seasonal patterns and geographic differences have changed over time.</p>
 </section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

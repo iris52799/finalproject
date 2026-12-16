@@ -60,11 +60,24 @@ waterborne outbreaks began during summer (June–August), compared with
 
 After adjusting for Census region and outbreak onset year, waterborne
 outbreaks had approximately 2.90 times the odds of beginning during
-summer compared with foodborne outbreaks (95% CI: 2.55–3.31). The
-standardized probability of summer onset was 49.90% for waterborne
-outbreaks and 25.60% for foodborne outbreaks, corresponding to an
-absolute difference of 24.30 percentage points. The findings remained
-consistent in the sensitivity analysis.
+summer compared with foodborne outbreaks (95% CI: 2.23–3.79, using
+state-clustered robust standard errors). The findings were consistent
+with those from a mixed-effects logistic regression model accounting for
+within-state correlation.
+
+There was evidence of effect modification by Census region (p =
+0.00116), but insufficient evidence of effect modification by onset year
+(p = 0.15984).
+
+After accounting for regional effect modification, the overall
+standardized probability of summer onset was 50.63% for waterborne
+outbreaks and 25.61% for foodborne outbreaks, corresponding to an
+absolute difference of 25.03 percentage points. This difference ranged
+from 13.01 percentage points in the Northeast to 31.66 percentage points
+in the Midwest.
+
+The findings remained consistent after excluding potentially duplicated
+records.
 
 ### 2. Changes in Homicide Mortality Across U.S. States
 
@@ -74,14 +87,20 @@ per 100,000 population between 2017–2019 and 2022–2024.
 
 The estimated mean within-state increase was 1.18 deaths per 100,000
 population (95% CI: 0.70–1.67), with 84.44% of the included states
-experiencing an increase. Although mortality rates declined after 2021,
-the mean rate across the included states remained above pre-pandemic
-levels in 2024.
+experiencing an increase. Although mortality rates declined after
+peaking in 2021, the mean rate across the included states remained above
+pre-pandemic levels in 2024.
+
+Sensitivity analyses excluding states with unusually large increases
+continued to show positive mean changes. After weighting states by their
+average population across the six study years, the estimated increase
+was 0.95 deaths per 100,000 population, supporting the overall finding
+of increased homicide mortality.
 
 Both analyses demonstrate the value of examining temporal and geographic
 patterns in public health data. Detailed statistical results,
-visualizations, interpretations, and limitations are presented in the
-accompanying vignettes.
+visualizations, sensitivity analyses, interpretations, and limitations
+are presented in the accompanying vignettes.
 
 ## Project Materials
 
